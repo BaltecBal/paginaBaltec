@@ -29,9 +29,9 @@ const BUSINESS_ID = `${SITE_URL}/#baltec`;
 const SITE_ID = `${SITE_URL}/#sitio`;
 const COVER = `${SITE_URL}/og-image.png`;
 
-const HOME_TITLE = 'Balanceo dinámico industrial y venta de repuestos | Baltec';
+const HOME_TITLE = 'Balanceo dinámico, reparación y venta | Baltec Buenos Aires';
 const HOME_DESCRIPTION =
-  'Balanceo dinámico y reparación de equipos rotativos en CABA y AMBA. Venta de ventiladores, borneras, capacitores y turbinas para motores eléctricos.';
+  'Balanceo dinámico, alineación láser y reparación de bombas, extractores, UTAs y molinos en Buenos Aires. Venta de ventiladores, borneras y capacitores.';
 
 // ── Structured data ───────────────────────────────────────────────────────
 

@@ -39,8 +39,8 @@ const About = () => {
             <div className="space-y-5 md:pt-2">
               <p className="body text-white/70">
                 Los comienzos de <strong className="text-white">Baltec</strong> fueron en 1985 en
-                Lanús, Buenos Aires, bajo el nombre Fantasía De Paryam. Desde entonces, nos dedicamos
-                exclusivamente al balanceo dinámico en taller e insitu de equipos rotativos industriales.
+                Lanús, Buenos Aires, bajo el nombre Fantasía De Paryam. Desde entonces, nos
+                especializamos en el balanceo dinámico en taller e insitu de equipos rotativos industriales.
               </p>
               <p className="body text-white/70">
                 En 2002 adoptamos el nombre <strong className="text-white">Baltec</strong>,

@@ -25,7 +25,8 @@ const Footer = () => {
           <div>
             <img src="/baltec.png" alt="Baltec" className="h-10 md:h-12 w-auto mb-3" />
             <p className="text-sm text-ink-300 leading-relaxed">
-              Especialistas en balanceo dinámico industrial con más de 40 años de experiencia.
+              Especialistas en balanceo dinámico industrial con más de 40 años de experiencia. También
+              vendemos productos y repuestos.
             </p>
           </div>
 
