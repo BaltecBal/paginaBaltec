@@ -11,6 +11,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', company: '', message: '' });
   const [captchaVerified, setCaptchaVerified] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [ready, setReady] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const { showToast } = useToast();
 
@@ -46,9 +47,18 @@ const Contact = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // The form is visible before React takes over: keep what was already typed.
+  // Until then the button is off, or the browser would send the form by itself
+  // and leave the visitor's data in the address bar.
   useEffect(() => {
-    setCaptchaVerified(false);
-    setIsSubmitting(false);
+    const form = formRef.current;
+    if (form) {
+      const typed = new FormData(form);
+      const get = (k: string) => String(typed.get(k) ?? '');
+      setFormData({ name: get('name'), email: get('email'), company: get('company'), message: get('message') });
+      setCaptchaVerified(!!form.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked);
+    }
+    setReady(true);
   }, []);
 
   return (
@@ -143,8 +153,8 @@ const Contact = () => {
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="btn btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait"
+                  disabled={!ready || isSubmitting}
+                  className={`btn btn-primary w-full sm:w-auto ${isSubmitting ? 'opacity-60 cursor-wait' : ''}`}
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? 'Enviando...' : 'Enviar mensaje'}</span>

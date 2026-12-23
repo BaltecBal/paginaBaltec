@@ -80,8 +80,12 @@ export const settleScroll = (): void => {
   const to = target;
   target = null;
   if (!to) return;
-  const el = 'section' in to ? document.getElementById(to.section) : null;
-  window.scrollTo({ top: el ? sectionTop(el) : 'y' in to ? to.y : 0, behavior: 'instant' });
+  let top = 'y' in to ? to.y : 0;
+  if ('section' in to) {
+    const el = document.getElementById(to.section);
+    if (el) top = sectionTop(el);
+  }
+  window.scrollTo({ top, behavior: 'instant' });
   // The link that was clicked is gone: keyboard and screen readers go on from
   // the new page instead of from the top of the document.
   if (document.activeElement === document.body) {
@@ -143,7 +147,8 @@ const onClick = (e: MouseEvent) => {
   }
 };
 
-export const startRouter = (): void => {
+/** Starts listening and returns the address the page was opened with. */
+export const startRouter = (): string => {
   entry = window.history.state?.entry ?? newEntry();
   window.history.replaceState({ entry }, '', oldLink() ?? undefined);
   try {
@@ -155,6 +160,13 @@ export const startRouter = (): void => {
   route = readRoute(0);
   writtenRoute = { ...route, q: '' };
   if (!route.q) route = writtenRoute;
+  // Reloading, or opening "/#contacto" in a new tab: the browser scrolls there by
+  // itself, but animated (html has smooth scrolling) and sometimes not to the end.
+  const y = positions.get(entry);
+  if (y !== undefined) target = { y };
+  else if (route.path === '/' && window.location.hash.length > 1) {
+    target = { section: window.location.hash.slice(1) };
+  }
 
   window.history.scrollRestoration = 'manual';
   window.addEventListener('scroll', () => positions.set(entry, window.scrollY), { passive: true });
@@ -182,4 +194,5 @@ export const startRouter = (): void => {
     emit(next);
   });
   document.addEventListener('click', onClick);
+  return route.path;
 };
