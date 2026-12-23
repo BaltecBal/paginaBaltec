@@ -71,7 +71,7 @@ const Header = () => {
             aria-label="Baltec — Inicio"
           >
             <img src="/baltec.png" alt="Baltec" className="h-9 md:h-10 w-auto" />
-            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/70 border-l border-white/20 pl-3 leading-tight">
+            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/70 text-center border-l border-white/20 pl-3 leading-tight">
               Balanceo
               <br />
               Industrial
