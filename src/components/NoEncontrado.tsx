@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import type { View } from '../lib/store';
 import type { CatalogStatus } from '../lib/catalog';
 import { STORE_PATH } from '../lib/router';
@@ -15,6 +16,10 @@ const NoEncontrado = ({
   view: Extract<View, { kind: 'missing' | 'notFound' }>;
   status: CatalogStatus;
 }) => {
+  // It may take the place of a product that was open, and scrolled, when the live
+  // catalog said it is gone.
+  useEffect(() => window.scrollTo({ top: 0, behavior: 'instant' }), []);
+
   const inStore = view.kind === 'missing';
   const waiting = inStore && (status === 'loading' || !!view.movedTo);
   const category = inStore && !waiting ? view.category : null;
@@ -33,10 +38,10 @@ const NoEncontrado = ({
     <main className="bg-paper outline-none" tabIndex={-1}>
       <div className="h-20" style={{ background: 'var(--navy-900)' }} />
       <section className="wrap min-h-[60vh] py-16 md:py-24" aria-busy={waiting}>
-        <h1 className="h1 text-navy-900" role="status">
-          {title}
-        </h1>
-        <p className="body text-ink-500 mt-3">{text}</p>
+        <div role="status">
+          <h1 className="h1 text-navy-900">{title}</h1>
+          <p className="body text-ink-500 mt-3">{text}</p>
+        </div>
         <div className="mt-8 flex flex-col sm:flex-row gap-3">
           {category && (
             <a href={category.path} className="btn btn-primary">
