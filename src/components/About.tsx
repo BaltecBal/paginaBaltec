@@ -26,17 +26,17 @@ const About = () => {
     <section id="nosotros">
 
       {/* Top — navy blue */}
-      <div className="py-12 md:py-24" style={{ background: 'var(--navy-900)' }}>
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+      <div className="section" style={{ background: 'var(--navy-900)' }}>
+        <div className="wrap">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
             <div>
-              <h2 className="display-3 text-white mt-6">
+              <h2 className="display-3 text-white">
                 40 años de oficio en balanceo dinámico industrial.
               </h2>
-              <p className="body-lg text-white/50 mt-4">Cada trabajo, una garantía.</p>
+              <p className="body-lg text-white/70 mt-4">Cada trabajo, una garantía.</p>
             </div>
 
-            <div className="space-y-5 md:pt-12">
+            <div className="space-y-5 md:pt-2">
               <p className="body text-white/70">
                 Los comienzos de <strong className="text-white">Baltec</strong> fueron en 1985 en
                 Lanús, Buenos Aires, bajo el nombre Fantasía De Paryam. Desde entonces, nos dedicamos
@@ -55,21 +55,21 @@ const About = () => {
 
       {/* Timeline — light */}
       <div style={{ background: 'var(--ink-50)' }}>
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div className="wrap">
           <div className="border-x border-ink-200">
-            <div className="grid grid-cols-2 md:grid-cols-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4">
               {milestones.map((m, i) => (
                 <div
                   key={m.year}
                   className={`p-5 md:p-10 border-b border-ink-200 ${
                     i % 2 === 0 ? 'border-r border-ink-200' : ''
-                  } md:border-b-0 ${i < milestones.length - 1 ? 'md:border-r border-ink-200' : ''}`}
+                  } lg:border-b-0 ${i < milestones.length - 1 ? 'lg:border-r border-ink-200' : ''}`}
                 >
                   <div className="font-bold text-[28px] md:text-[56px] leading-none tracking-[-0.03em] text-navy-900">
                     {m.year}
                   </div>
                   <div className="text-sm md:text-xl font-semibold text-navy-900 mt-2">{m.title}</div>
-                  <p className="text-[11px] md:text-[13px] text-ink-500 mt-1 leading-snug">{m.text}</p>
+                  <p className="text-xs md:text-sm text-ink-500 mt-1 leading-snug">{m.text}</p>
                 </div>
               ))}
             </div>
@@ -77,11 +77,9 @@ const About = () => {
         </div>
       </div>
 
-      {/* Bottom — mobile: reduce padding */}
-
       {/* Bottom — Nuestro Objetivo, centered (no photo), light */}
-      <div className="py-12 md:py-24" style={{ background: 'var(--ink-50)' }}>
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+      <div className="section" style={{ background: 'var(--ink-50)' }}>
+        <div className="wrap">
           <div className="max-w-[820px] mx-auto text-center">
             <span className="eyebrow">
               <span>Nuestro Objetivo</span>

@@ -66,12 +66,12 @@ const Hero = () => {
           />
         </div>
 
-        <div className="relative z-10 max-w-[1320px] mx-auto px-6 md:px-10 pt-8 pb-6 md:py-16 w-full">
+        <div className="relative z-10 wrap pt-8 pb-6 md:py-16 w-full">
           <div className="max-w-[1100px]">
             {/* Geo eyebrow — visible to Google, positioned above H1 */}
             <p
-              className="font-mono text-[10px] md:text-[11px] tracking-[0.2em] uppercase"
-              style={{ color: '#677699' }}
+              className="font-mono text-[11px] tracking-[0.16em] md:tracking-[0.2em] uppercase"
+              style={{ color: '#8C9ABB' }}
             >
               CABA · Buenos Aires · Argentina
             </p>
@@ -84,7 +84,7 @@ const Hero = () => {
               }}
             >
               <span className="block text-white">Balanceo dinámico industrial.</span>
-              <span className="block mt-1" style={{ color: '#677699' }}>
+              <span className="block mt-1" style={{ color: '#8C9ABB' }}>
                 Precisión en cada rotación.
               </span>
             </h1>
@@ -107,14 +107,17 @@ const Hero = () => {
 
       {/* Stats strip */}
       <div className="relative z-10 border-t border-white/10">
-        <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+        <div className="wrap">
           <div className="grid grid-cols-2 md:grid-cols-4">
             {stats.map((stat, i) => (
               <div
                 key={stat.num}
                 className={`py-6 md:py-8 ${i < stats.length - 1 ? 'md:border-r' : ''} ${
                   i % 2 === 0 ? 'border-r md:border-r' : ''
-                } ${i < 2 ? 'border-b md:border-b-0' : ''} border-white/10 px-4 md:px-8`}
+                } ${i < 2 ? 'border-b md:border-b-0' : ''} border-white/10 pr-3 ${
+                  // first column lines up with the headings above
+                  i === 0 ? '' : i === 2 ? 'md:pl-8' : 'pl-5 md:pl-8'
+                }`}
               >
                 <div
                   className="text-white font-bold text-[28px] md:text-[40px] leading-none tracking-[-0.03em]"
@@ -122,7 +125,7 @@ const Hero = () => {
                 >
                   {stat.num}
                 </div>
-                <div className="font-mono text-[9px] md:text-[11px] tracking-[0.15em] uppercase text-white/50 mt-3 leading-tight">
+                <div className="font-mono text-[11px] tracking-[0.08em] md:tracking-[0.12em] uppercase text-white/70 mt-3 leading-tight">
                   {stat.label}
                 </div>
               </div>

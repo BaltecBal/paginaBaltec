@@ -20,21 +20,24 @@ const problems = [
 const Problems = () => {
   return (
     <section style={{ background: 'var(--ink-50)' }} className="border-y border-ink-200" aria-label="Problemas que resolvemos">
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4">
+      <div className="wrap">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
           {problems.map((p, i) => (
             <div
               key={p.title}
-              className={`py-8 px-4 md:px-8 ${
-                i < problems.length - 1 ? 'border-b sm:border-b md:border-b-0 md:border-r border-ink-200' : ''
-              } ${i % 2 === 0 && i < problems.length - 1 ? 'sm:border-r sm:border-ink-200' : ''}`}
+              className={`py-8 sm:pr-6 lg:pr-8 ${
+                // the column on the left edge lines up with the section headings
+                i === 0 ? '' : i % 2 === 0 ? 'lg:pl-8' : 'sm:pl-6 lg:pl-8'
+              } ${
+                i < problems.length - 1 ? 'border-b lg:border-b-0 lg:border-r border-ink-200' : ''
+              } ${i % 2 === 0 && i < problems.length - 1 ? 'sm:border-r' : ''} ${i === 2 ? 'sm:border-b-0' : ''}`}
             >
               <div
                 className="w-6 h-0.5 mb-4"
                 style={{ background: 'var(--accent)' }}
               />
               <h3 className="h3 text-navy-900">{p.title}</h3>
-              <p className="caption text-ink-500 mt-2 leading-relaxed">{p.desc}</p>
+              <p className="text-sm text-ink-500 mt-2 leading-relaxed">{p.desc}</p>
             </div>
           ))}
         </div>

@@ -222,17 +222,18 @@ const GoogleReviews = () => {
       id="opiniones"
       aria-label="Opiniones en Google"
       data-testid="google-reviews"
-      className="pb-16 md:pb-24"
+      className="pb-14 md:pb-24"
       style={{ background: 'var(--ink-50)' }}
     >
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10 mb-8 md:mb-10">
+      <div className="wrap mb-8 md:mb-10">
         <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center">
           <span className="text-2xl font-semibold text-navy-900 leading-none">
             {reviewsData.rating.toFixed(1).replace('.', ',')}
           </span>
           <Stars value={reviewsData.rating} size="w-5 h-5" />
           <span className="text-sm text-ink-500">
-            · {reviewsData.totalReviews} opiniones en Google
+            <span className="hidden sm:inline">· </span>
+            {reviewsData.totalReviews} opiniones en Google
           </span>
           <a
             href={PLACE_URL}

@@ -74,11 +74,11 @@ const FAQ = () => {
   const toggle = (i: number) => setOpenIdx(openIdx === i ? null : i);
 
   return (
-    <section id="preguntas-frecuentes" className="py-12 md:py-24" style={{ background: 'var(--ink-50)' }}>
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+    <section id="preguntas-frecuentes" className="section bg-paper">
+      <div className="wrap">
         <div className="max-w-[820px] mx-auto">
           <span className="eyebrow"><span>Preguntas frecuentes</span></span>
-          <h2 className="display-3 text-navy-900 mt-6 mb-10">
+          <h2 className="display-3 text-navy-900 mt-4 mb-8 md:mb-10">
             Todo lo que necesita saber sobre balanceo dinámico industrial.
           </h2>
 
@@ -99,12 +99,12 @@ const FAQ = () => {
                       {faq.q}
                     </span>
                     <ChevronDown
-                      className="flex-shrink-0 w-5 h-5 text-ink-300 mt-0.5 transition-transform duration-200"
+                      className="flex-shrink-0 w-5 h-5 text-ink-500 mt-0.5 transition-transform duration-200"
                       style={{ transform: isOpen ? 'rotate(180deg)' : 'rotate(0deg)' }}
                     />
                   </button>
                   {isOpen && (
-                    <p className="pb-6 text-ink-500 text-[14px] md:text-[15px] leading-relaxed">
+                    <p className="pb-6 text-ink-500 text-[15px] md:text-base leading-relaxed">
                       {faq.a}
                     </p>
                   )}

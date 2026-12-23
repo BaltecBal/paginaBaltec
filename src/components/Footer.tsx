@@ -21,9 +21,9 @@ const Footer = () => {
 
   return (
     <footer style={{ background: 'var(--navy-900)' }} className="pt-12 md:pt-16 pb-8" aria-label="Pie de página Balanceo Baltec">
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+      <div className="wrap">
         {/* Mobile: compact 2-row layout. Desktop: 3-column grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] lg:grid-cols-3 gap-8 md:gap-12">
           {/* Brand */}
           <div>
             <img src="/baltec.png" alt="Baltec" className="h-10 md:h-12 w-auto mb-3" />
@@ -37,12 +37,12 @@ const Footer = () => {
             <h3 className="font-mono text-xs tracking-[0.18em] uppercase text-ink-300 mb-6">
               Navegación
             </h3>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0.5">
               {['Inicio', 'Servicios', 'Nosotros', 'Clientes', 'Contacto'].map(label => (
                 <button
                   key={label}
                   onClick={() => handleHomeClick(label)}
-                  className="text-left text-white/70 hover:text-white transition-colors text-sm"
+                  className="text-left min-h-[32px] text-white/70 hover:text-white transition-colors text-sm"
                 >
                   {label}
                 </button>
@@ -55,10 +55,10 @@ const Footer = () => {
             <h3 className="font-mono text-xs tracking-[0.18em] uppercase text-ink-300 mb-4 md:mb-6">
               Contacto
             </h3>
-            <div className="space-y-2.5 text-sm">
+            <div className="space-y-0.5 text-sm">
               <a
                 href="tel:+541149199922"
-                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+                className="flex items-center gap-3 min-h-[40px] md:min-h-[32px] text-white/70 hover:text-white transition-colors"
               >
                 <Phone className="w-4 h-4 text-ink-300 flex-shrink-0" />
                 <span>011 4919-9922</span>
@@ -67,7 +67,7 @@ const Footer = () => {
                 href="https://wa.me/5491535744732"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+                className="flex items-center gap-3 min-h-[40px] md:min-h-[32px] text-white/70 hover:text-white transition-colors"
               >
                 <MessageSquare className="w-4 h-4 text-ink-300 flex-shrink-0" />
                 <span>Administración: 15 3574-4732</span>
@@ -76,25 +76,25 @@ const Footer = () => {
                 href="https://wa.me/541149397144"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+                className="flex items-center gap-3 min-h-[40px] md:min-h-[32px] text-white/70 hover:text-white transition-colors"
               >
                 <MessageSquare className="w-4 h-4 text-ink-300 flex-shrink-0" />
                 <span>Ventas: 11 4939-7144</span>
               </a>
               <a
                 href="mailto:info@balanceobaltec.com"
-                className="flex items-center gap-3 text-white/70 hover:text-white transition-colors"
+                className="flex items-center gap-3 min-h-[40px] md:min-h-[32px] text-white/70 hover:text-white transition-colors"
               >
                 <Mail className="w-4 h-4 text-ink-300 flex-shrink-0" />
                 <span className="break-all">info@balanceobaltec.com</span>
               </a>
-              <div className="flex items-start gap-3 text-white/70">
+              <div className="flex items-start gap-3 py-2 md:py-1.5 text-white/70">
                 <MapPin className="w-4 h-4 text-ink-300 mt-0.5 flex-shrink-0" />
                 <span>
                   Av. Del Barco Centenera 3405, Buenos Aires
                 </span>
               </div>
-              <div className="flex items-start gap-3 text-white/70">
+              <div className="flex items-start gap-3 py-2 md:py-1.5 text-white/70">
                 <Clock className="w-4 h-4 text-ink-300 mt-0.5 flex-shrink-0" />
                 <span>Lun-Vie · 8:00-12:00 y 13:00-17:00</span>
               </div>
@@ -103,10 +103,10 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-white/10 mt-10 md:mt-12 pt-6 flex flex-col md:flex-row justify-between items-center gap-2">
-          <p className="text-white/40 text-xs">
+          <p className="text-white/60 text-xs">
             © {currentYear} Balanceo Baltec S.R.L. Todos los derechos reservados.
           </p>
-          <p className="font-mono text-[10px] tracking-[0.2em] uppercase text-white/40">
+          <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-white/60">
             Buenos Aires · Argentina
           </p>
         </div>

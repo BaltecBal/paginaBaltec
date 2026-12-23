@@ -74,14 +74,16 @@ const Services = () => {
   const active = services[activeIdx];
 
   return (
-    <section id="servicios" className="py-12 md:py-24 bg-white">
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+    <section id="servicios" className="section bg-white">
+      <div className="wrap">
         <h2 className="display-3 text-navy-900 mb-8 md:mb-12">
           Servicios de balanceo dinámico y reparación de equipos rotativos.
         </h2>
 
-        {/* Tab strip — 3 cols mobile (2 rows), 6 cols desktop */}
-        <div className="grid grid-cols-6 md:grid-cols-5 border border-ink-200 border-b-0 bg-white">
+        {/* Tab strip — 3 + 2 on phones, 5 in a row from md. The 1px gaps are the dividers. */}
+        <div role="tablist"
+          aria-label="Servicios"
+          className="grid grid-cols-6 md:grid-cols-5 gap-px border border-ink-200 bg-ink-200">
           {services.map((s, i) => (
             <button
               key={s.n}
@@ -106,9 +108,9 @@ const Services = () => {
 
         {/* Detail panel */}
         {!active.future && (
-          <div className="grid grid-cols-1 md:grid-cols-2 border border-ink-200">
-            {/* Photo stack — all images mounted & decoded; switching = opacity only (instant, no fetch/decode lag) */}
-            <div className="relative bg-ink-100 aspect-[16/9] md:aspect-auto md:min-h-[480px] overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-[7fr_5fr] border border-t-0 border-ink-200">
+            {/* Photo stack, 7:5 like the photos themselves so they show whole — all images mounted & decoded; switching = opacity only (instant, no fetch/decode lag) */}
+            <div className="relative bg-ink-100 aspect-[7/5] lg:aspect-auto lg:min-h-[500px] overflow-hidden">
               {services.map((s, i) => {
                 const isActive = i === activeIdx;
                 return s.image ? (
@@ -142,8 +144,8 @@ const Services = () => {
             </div>
 
             {/* Content */}
-            <div className="p-6 md:p-12 flex flex-col">
-              <h3 className="h2 md:h1 text-navy-900">{active.long}</h3>
+            <div className="p-5 md:p-10 flex flex-col">
+              <h3 className="h2 text-navy-900">{active.long}</h3>
 
               <div className="mt-5 flex-1">
                 {active.bullets.map((b, i) => (
@@ -170,7 +172,6 @@ const Services = () => {
             <a
               href="#contacto"
               className="btn btn-light flex-shrink-0 justify-center sm:justify-start"
-              style={{ padding: '10px 20px', fontSize: '13px' }}
               onClick={(e) => {
                 e.preventDefault();
                 document.getElementById('contacto')?.scrollIntoView({ behavior: 'smooth' });
