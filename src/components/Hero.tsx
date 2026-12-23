@@ -56,8 +56,7 @@ const Hero = () => {
               alt=""
               decoding="async"
               fetchPriority="low"
-              className="absolute inset-0 w-full h-full object-cover [filter:blur(1.5px)] md:[filter:none] [object-position:70%_center] md:[object-position:center]"
-              style={{ opacity: 0.55 }}
+              className="absolute inset-0 w-full h-full object-cover [filter:blur(1.5px)] md:[filter:none] [object-position:70%_center] md:[object-position:center] opacity-30 xl:opacity-[0.55]"
             />
           </picture>
           <div
@@ -89,7 +88,7 @@ const Hero = () => {
               </span>
             </h1>
 
-            <p className="body-lg mt-8 max-w-[560px]" style={{ color: '#a0abc1' }}>
+            <p className="body-lg mt-8 max-w-[560px]" style={{ color: '#C9D1E0' }}>
               Balanceo dinámico en banco e in situ, reparación de equipos rotativos, alineación láser y control de vibraciones. Servicio en CABA y AMBA.
             </p>
 
