@@ -28,6 +28,9 @@ type Action =
   | { type: 'clear' }
   | { type: 'hydrate'; payload: { items: CartItem[] } };
 
+/** The bottom cart banner shows from this many distinct products ("more than two"). */
+export const MIN_ITEMS_FOR_BANNER = 3;
+
 const STORAGE_KEY = 'baltec-cart-v1';
 
 const reducer = (state: CartState, action: Action): CartState => {
