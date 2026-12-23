@@ -154,20 +154,20 @@ const collection = (path: string, name: string, description: string, products: P
     itemListElement: products.map((p, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: p.name,
+      name: p.plainName,
       url: SITE_URL + p.path,
     })),
   },
 });
 
-const productSchema = ({ product, category, name, summary, path }: ProductPage) => ({
+const productSchema = ({ product, category, plainName, brand, description, path }: ProductPage) => ({
   '@type': 'Product',
   '@id': `${SITE_URL}${path}#producto`,
-  name,
-  description: summary,
+  name: plainName,
+  description,
   url: SITE_URL + path,
   category: category.name,
-  ...(product.marca && { brand: { '@type': 'Brand', name: product.marca } }),
+  ...(brand && { brand: { '@type': 'Brand', name: brand } }),
   ...(product.image && { image: [product.image] }),
   ...(product.sku && { sku: product.sku }),
 });
@@ -178,7 +178,7 @@ const categoryHead = (c: CategoryPage): Head => ({
   title: c.title,
   description: c.description,
   path: c.path,
-  graph: [collection(c.path, c.name, c.text, c.products), breadcrumbs([c]), business],
+  graph: [collection(c.path, c.name, `${c.text} ${c.sale}`.trim(), c.products), breadcrumbs([c]), business],
 });
 
 const productHead = (page: ProductPage): Head => ({
@@ -186,8 +186,8 @@ const productHead = (page: ProductPage): Head => ({
   description: page.description,
   path: page.path,
   image: page.product.image,
-  imageAlt: page.name,
-  graph: [productSchema(page), breadcrumbs([page.category, page]), business],
+  imageAlt: page.plainName,
+  graph: [productSchema(page), breadcrumbs([page.category, { name: page.plainName, path: page.path }]), business],
 });
 
 export const headFor = (view: View, status: CatalogStatus): Head => {

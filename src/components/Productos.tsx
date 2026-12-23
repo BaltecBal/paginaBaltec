@@ -115,9 +115,9 @@ const Productos = ({ store, active }: { store: Store; active: CategoryPage | nul
       {/* ── The grid ───────────────────────────────── */}
       <section className="py-6 md:py-10">
         <div className="wrap">
-          {active && (
-            <p className="text-sm leading-relaxed text-ink-500 mb-5 md:mb-6 max-w-2xl">{active.text}</p>
-          )}
+          <p className="text-sm leading-relaxed text-ink-500 mb-5 md:mb-6 max-w-2xl">
+            {active ? `${active.text} ${active.sale}` : store.text}
+          </p>
           {items.length === 0 && (
             <div className="py-12 text-center">
               <p className="h3 text-navy-900">No encontramos productos con esa búsqueda.</p>

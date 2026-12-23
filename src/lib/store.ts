@@ -18,8 +18,15 @@ export interface ProductPage {
   path: string;
   /** Readable on its own: "Ventilador Koynor 115x16 refrigerante". */
   name: string;
-  /** Visible description. */
+  /** The same as people type it, for search engines: "160×100" → "160x100". */
+  plainName: string;
+  /** Empty when the catalog's "marca" is not one. */
+  brand: string;
+  type: string;
+  /** The catalog's description, when it says more than the name. */
   summary: string;
+  /** That it is for sale, and how to ask for it. */
+  sale: string;
   title: string;
   description: string;
   /** Other addresses this product had, or would have if a twin came or went. */
@@ -32,8 +39,10 @@ export interface CategoryPage {
   id: string;
   path: string;
   name: string;
-  /** Visible text. */
+  /** Visible text: what the catalog says of it. */
   text: string;
+  /** That it is for sale, and how to ask for it. */
+  sale: string;
   title: string;
   description: string;
   products: ProductPage[];
@@ -42,6 +51,8 @@ export interface CategoryPage {
 export interface Store {
   title: string;
   description: string;
+  /** Visible text. */
+  text: string;
   categories: CategoryPage[];
   products: ProductPage[];
   byPath: Map<string, CategoryPage | ProductPage>;
@@ -52,6 +63,7 @@ const DESCRIPTION_MAX = 155;
 const SLUG_MAX = 80;
 const SITE_SUFFIX = ' | Baltec';
 const ASK = 'Consulte precio y disponibilidad por WhatsApp.';
+const ASK_OR_COME = 'Consulte precio y disponibilidad por WhatsApp o en el taller de Nueva Pompeya, Buenos Aires.';
 
 // ── Text helpers ──────────────────────────────────────────────────────────
 
@@ -62,8 +74,12 @@ export const norm = (s: string): string =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '');
 
-/** The signs no keyboard has: "160×100" → "160x100", "10 µF" → "10 uF". */
-const typeable = (s: string): string => s.replace(/[µμ]/g, 'u').replace(/×/g, 'x');
+/** As it is typed: "160×100" and "146X19" → "160x100", "146x19"; "10 µF" → "10 uF". */
+const typeable = (s: string): string =>
+  s
+    .replace(/[µμ]/g, 'u')
+    .replace(/(\d)\s*[×xX]\s*(?=\d)/g, '$1x')
+    .replace(/×/g, 'x');
 
 /**
  * For the search box: sizes match however they are typed, on both sides
@@ -71,7 +87,6 @@ const typeable = (s: string): string => s.replace(/[µμ]/g, 'u').replace(/×/g,
  */
 export const searchable = (s: string): string =>
   norm(typeable(s))
-    .replace(/(\d)\s*x\s*(?=\d)/g, '$1x')
     .replace(/(\d),(?=\d)/g, '$1.')
     .replace(/(\d)\s+(?=(uf|v|mm|hp|kg)\b)/g, '$1');
 
@@ -95,7 +110,21 @@ const cut = (s: string, max: number): string => {
   if (s.length <= max) return s;
   const room = s.slice(0, max);
   const at = room.lastIndexOf(' ');
-  return `${room.slice(0, at > max / 2 ? at : max - 1).replace(/(\s+(de|del|y|a|con|para|en|la|el))?[\s,.;:·—–(-]*$/i, '')}…`;
+  const loose = /[\s,.;:·—–(-]*(\s(de|del|y|a|con|para|en|la|el)[\s,.;:·—–(-]*)*$/i;
+  return `${room.slice(0, at > max / 2 ? at : max - 1).replace(loose, '')}…`;
+};
+
+/** Where the last word with a number starts: the code a part is searched by. */
+const codeAt = (all: string[]): number => all.reduce((at, w, i) => (/\d/.test(w) ? i : at), -1);
+
+/** Shortens a name in the middle, so that code (it tends to come last) stays. */
+const shorten = (name: string, max: number): string => {
+  const short = cut(name, max);
+  const all = name.split(' ');
+  const at = codeAt(all);
+  if (at < 1 || short.includes(all[at])) return short;
+  const end = [all.slice(at).join(' '), all[at]].find((s) => s.length < max / 2);
+  return end ? `${cut(all.slice(0, at).join(' '), max - end.length - 1)} ${end}` : short;
 };
 
 /** As many whole sentences as fit; the first one always goes in. */
@@ -110,8 +139,12 @@ const sentences = (parts: string[], max: number): string => {
 };
 
 const singularWord = (w: string): string => {
-  if (/iones$/i.test(w)) return w.replace(/iones$/i, 'ión');
+  if (/hélices$/i.test(w)) return w.slice(0, -1);
   if (/ces$/i.test(w)) return w.replace(/ces$/i, 'z');
+  if (/[aeiou].*[aeiou]nes$/i.test(w)) {
+    return w.replace(/(.)nes$/i, (_, v: string) => `${'áéíóú'['aeiou'.indexOf(v.toLowerCase())]}n`); // retén, conexión
+  }
+  if (/[aeiou]nes$/i.test(w)) return w.slice(0, -2); // tren
   if (/[aeiou][rl]es$/i.test(w)) return w.slice(0, -2); // ventiladores, metales
   return w.length > 3 ? w.replace(/s$/i, '') : w; // borneras, ejes
 };
@@ -132,6 +165,40 @@ const nounFor = (p: Product, c: Category): string =>
   singular(p.subGroup || (VAGUE.test(c.name) ? '' : c.name));
 
 /**
+ * What the panel writes in "marca" and is not one, but a kind of part: its
+ * terminals (Fast-On, Axial), a standard (Normalizados), or what it fits ("Tipo
+ * Weg" is precisely not a Weg). Here, how each reads inside a name. They are
+ * shown as the type, and never told to a search engine as the brand: whoever
+ * looks for that brand would be sold something else.
+ */
+const NOT_BRANDS = new Map([
+  ['fast-on', 'Fast-On'],
+  ['axial', 'axial'],
+  ['normalizados', 'normalizado'],
+  ['tipo weg', 'tipo Weg'],
+  ['t.adaptable', 'T.Adaptable'],
+]);
+
+const brandOf = (p: Product): string => (NOT_BRANDS.has(norm(p.marca)) ? '' : p.marca);
+
+const typeOf = (p: Product): string =>
+  [p.tipo, brandOf(p) ? '' : p.marca.replace(/^tipo\s+/i, '')].filter(Boolean).join(' · ');
+
+/**
+ * "Protector para ventilador 160" already says what it is. A size, a code, an
+ * acronym ("115x16", "C/71", "BCR 2"), a "de aluminio…", the brand or the type
+ * do not.
+ */
+const saysWhat = (p: Product): boolean => {
+  const [first] = p.name.trim().split(/\s+/);
+  return (
+    /^\p{L}{3,}[,.:]?$/u.test(first) &&
+    !/^(\p{Lu}{3}|del|para|con|sin)$/u.test(first) &&
+    !words(`${p.marca} ${p.tipo ?? ''}`).includes(words(first)[0])
+  );
+};
+
+/**
  * Category in singular + brand + name + type, without repeating words. The
  * catalog has names such as "115x16" that only make sense inside their
  * category; out there (a search result, a message) they need the rest.
@@ -139,35 +206,36 @@ const nounFor = (p: Product, c: Category): string =>
 const fullName = (p: Product, c: Category): string => {
   const noun = nounFor(p, c);
   const nounWords = words(noun);
-  const nameWords = p.name.trim().split(/\s+/);
-  while (nameWords.length > 0 && nounWords.length > 0) {
-    const [first] = words(singular(nameWords[0]));
+  const own = p.name.trim().split(/\s+/);
+  const left = [...own];
+  while (left.length > 0 && nounWords.length > 0) {
+    const [first] = words(singular(left[0]));
     if (!first || first !== nounWords[0]) break;
     nounWords.shift();
-    nameWords.shift();
+    left.shift();
   }
-  // Matched only part of the noun: put back what was taken from the name.
-  const rest = nounWords.length === 0 || nounWords.length === words(noun).length ? nameWords.join(' ') : p.name;
+  // The name starts with the whole noun, or with none of it that counts.
+  const whole = nounWords.length === 0;
+  const rest = (whole ? left : own).join(' ');
+  const lead = whole || p.subGroup || !saysWhat(p) ? noun : '';
 
-  const used = new Set(words(`${noun} ${p.name}`));
+  const used = new Set(words(`${lead} ${p.name}`));
   const isNew = (s: string | undefined): s is string => !!s && words(s).some((w) => !used.has(w));
-  const brand = isNew(p.marca) ? p.marca : '';
+  const kind = NOT_BRANDS.get(norm(p.marca))?.replace(/ado$/, /^\S*a(\s|$)/.test(lead || rest) ? 'ada' : 'ado');
+  const brand = isNew(p.marca) ? (kind ?? p.marca) : '';
   // "rígido de bolas…" is a phrase that goes on from the noun: the brand goes last.
-  const phrase = !noun || /^[a-záéíóúñü]{3,}(\s|$)/.test(rest);
+  const phrase = !lead || /^[a-záéíóúñü]{3,}(\s|$)/.test(rest);
   const type = isNew(p.tipo) ? inSentence(p.tipo) : '';
-  const name = [noun, phrase ? '' : brand, rest, type, phrase ? brand : '']
+  const name = [lead, phrase ? '' : brand, rest, type, phrase ? brand : '']
     .filter(Boolean)
     .join(' ');
   // A bare code in a category that does not say what it is ("n38" in "Cajas y tapas").
-  return noun || /[a-záéíóúñü]{4,}/i.test(p.name) ? name : `${name} (${inSentence(c.name)})`;
+  return lead || saysWhat(p) || /[a-záéíóúñü]{4,}/i.test(p.name) ? name : `${name} (${inSentence(c.name)})`;
 };
 
-/** The catalog's own description or, without one that adds something, its data. */
-const summaryFor = (p: Product, c: Category, name: string): string => {
+const summaryFor = (p: Product, name: string): string => {
   const known = new Set(words(name));
-  if (p.shortDesc && words(p.shortDesc).some((w) => !known.has(w))) return p.shortDesc;
-  const what = [nounFor(p, c) || p.name, p.tipo && inSentence(p.tipo)].filter(Boolean).join(' ');
-  return `${what}${p.marca ? `, marca ${p.marca}` : ''}. Categoría: ${inSentence(c.name)}.`;
+  return words(p.shortDesc).some((w) => !known.has(w)) ? p.shortDesc : '';
 };
 
 // ── Addresses ─────────────────────────────────────────────────────────────
@@ -177,8 +245,14 @@ const tail = (id: string): string => slugify(id).slice(-6).replace(/^-/, '');
 /** From the shortest address to the one that cannot be shared. */
 const addressesFor = (p: Product): string[] => {
   const join = (...parts: (string | undefined)[]) => {
-    const slug = slugify(parts.filter(Boolean).join(' '));
-    return slug.length > SLUG_MAX ? slug.slice(0, SLUG_MAX).replace(/-[^-]*$/, '') : slug;
+    const all = parts.filter(Boolean).join(' ').split(/\s+/);
+    const slug = slugify(all.join(' '));
+    if (slug.length <= SLUG_MAX) return slug;
+    const start = (max: number) => slug.slice(0, max).replace(/-[^-]*$/, '');
+    const code = slugify(all[codeAt(all)] ?? '');
+    return !code || code.length > SLUG_MAX / 2 || start(SLUG_MAX).includes(code)
+      ? start(SLUG_MAX)
+      : `${start(SLUG_MAX - code.length - 1)}-${code}`;
   };
   const base = join(p.marca, p.name) || tail(p.id);
   const withType = join(p.marca, p.name, p.tipo) || tail(p.id);
@@ -208,7 +282,7 @@ const slugsFor = (items: Product[]): string[] => {
 /** The brands of a category, the ones with more products first. */
 const brandsOf = (items: Product[]): string[] => {
   const times = new Map<string, number>();
-  items.forEach((p) => p.marca && times.set(p.marca, (times.get(p.marca) ?? 0) + 1));
+  items.map(brandOf).forEach((m) => m && times.set(m, (times.get(m) ?? 0) + 1));
   return [...times].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([m]) => m);
 };
 
@@ -224,7 +298,7 @@ const titleWith = (before: string, items: string[], after: string): string => {
 
 const titleFor = (name: string): string => {
   if (name.length + SITE_SUFFIX.length <= TITLE_MAX) return name + SITE_SUFFIX;
-  return name.length <= TITLE_MAX ? name : cut(name, TITLE_MAX - SITE_SUFFIX.length) + SITE_SUFFIX;
+  return name.length <= TITLE_MAX ? name : shorten(name, TITLE_MAX - SITE_SUFFIX.length) + SITE_SUFFIX;
 };
 
 export const categoryPath = (id: string): string => `${STORE_PATH}${id}/`;
@@ -239,15 +313,20 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
     id: c.id,
     path,
     name: c.name,
-    text: [c.description || `${c.name} en venta en Baltec, Buenos Aires.`, madeBy].filter(Boolean).join(' '),
-    title: titleWith(`${c.name} `, brands, SITE_SUFFIX) || titleFor(c.name),
+    text: sentences([c.description, madeBy], Infinity),
+    sale: `${c.name} en venta en Baltec. ${ASK_OR_COME}`,
+    title:
+      titleWith(`${c.name} `, brands, SITE_SUFFIX) ||
+      titleWith(`${c.name} en venta en `, ['Buenos Aires'], SITE_SUFFIX) ||
+      titleFor(c.name),
     description: sentences([`${c.name} en venta en Baltec, Buenos Aires`, c.description, madeBy, ASK], DESCRIPTION_MAX),
     products: [],
   };
   const slugs = slugsFor(c.items);
   page.products = c.items.map((product, i) => {
     const name = fullName(product, c);
-    const summary = summaryFor(product, c, name);
+    const plainName = typeable(name);
+    const summary = summaryFor(product, name);
     return {
       kind: 'product',
       product,
@@ -255,10 +334,14 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
       slug: slugs[i],
       path: `${path}${slugs[i]}/`,
       name,
+      plainName,
+      brand: brandOf(product),
+      type: typeOf(product),
       summary,
-      title: titleFor(name),
+      sale: `${plainName} en venta en Baltec. ${ASK_OR_COME}`,
+      title: titleFor(plainName),
       description: sentences(
-        [`${name}, en venta en Baltec, Buenos Aires`, summary === product.shortDesc ? summary : '', ASK],
+        [`${plainName}, en venta en Baltec, Buenos Aires`, typeable(summary), ASK],
         DESCRIPTION_MAX,
       ),
       aliases: addressesFor(product),
@@ -302,6 +385,7 @@ export const storeOf = (catalog: Category[]): Store => {
       [`Productos en venta en Baltec, Buenos Aires: ${listOf(names)}`, ASK],
       DESCRIPTION_MAX,
     ),
+    text: `Productos y repuestos para motores eléctricos y equipos rotativos, en venta en Baltec. ${ASK_OR_COME}`,
     categories,
     products,
     byPath: new Map([...categories, ...products].map((page) => [page.path, page])),
@@ -376,6 +460,9 @@ export const writtenAs = (path: string, view: View): string =>
 
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 
+/** What people write in a field that has no answer. */
+const NONE = /^(\W+|n\/?a|s\/?m|s\/marca|sin marca)$/i;
+
 /**
  * The panel's answer, checked. Null when it is not a usable catalog; a single
  * damaged product is left out instead of taking the whole store down.
@@ -394,7 +481,7 @@ export const readCatalog = (data: unknown): Category[] | null => {
         {
           id: text(p.id),
           name: text(p.name),
-          marca: text(p.marca),
+          marca: text(p.marca).replace(NONE, ''),
           shortDesc: text(p.shortDesc),
           ...(/^https?:\/\//.test(image) && { image }),
           ...(text(p.tipo) && { tipo: text(p.tipo) }),

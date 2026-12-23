@@ -9,11 +9,11 @@ import { SALES_WHATSAPP, SITE_URL, whatsappUrl } from '../lib/site';
 
 /** One product: what it is, how to ask for it, and what else is like it. */
 const Producto = ({ page }: { page: ProductPage }) => {
-  const { product, category, name, summary, path } = page;
+  const { product, category, name, brand, type, summary, sale, path } = page;
   const similar = similarTo(page);
   const facts = [
-    { label: 'Marca', value: product.marca },
-    { label: 'Tipo', value: product.tipo },
+    { label: 'Marca', value: brand },
+    { label: 'Tipo', value: type },
     { label: 'Línea', value: product.subGroup },
   ].filter((f) => f.value);
 
@@ -46,7 +46,8 @@ const Producto = ({ page }: { page: ProductPage }) => {
 
         <div className="min-w-0">
           <h1 className="h1 text-navy-900 break-words">{name}</h1>
-          <p className="body text-ink-500 mt-4 whitespace-pre-line break-words">{summary}</p>
+          {summary && <p className="body text-ink-500 mt-4 whitespace-pre-line break-words">{summary}</p>}
+          <p className="body text-ink-500 mt-4 break-words">{sale}</p>
 
           <dl className="mt-6 border-t border-ink-200 text-sm">
             {facts.map(({ label, value }) => (
@@ -89,7 +90,9 @@ const Producto = ({ page }: { page: ProductPage }) => {
             <h2 id="parecidos" className="h2 text-navy-900">
               Más en {category.name}
             </h2>
-            <p className="text-sm leading-relaxed text-ink-500 mt-2 max-w-2xl">{category.text}</p>
+            {category.text && (
+              <p className="text-sm leading-relaxed text-ink-500 mt-2 max-w-2xl">{category.text}</p>
+            )}
             <ul className="mt-5 md:mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5 list-none">
               {similar.map((p) => (
                 <li key={p.product.id}>

@@ -12,6 +12,10 @@ const ProductCard = ({ page }: { page: ProductPage }) => {
   const { items } = useCart();
   const { product, path } = page;
   const inCart = items.some((i) => i.id === product.id);
+  // "115x16" alone says nothing to someone who hears it as a link: the words of
+  // the full name that are not in sight go along.
+  const shown = product.name.toLowerCase().split(/\s+/);
+  const unseen = page.name.split(' ').filter((w) => !shown.includes(w.toLowerCase()));
 
   return (
     <article
@@ -32,8 +36,7 @@ const ProductCard = ({ page }: { page: ProductPage }) => {
           <h3 className="text-sm sm:text-base font-semibold leading-snug sm:leading-snug text-navy-900 break-words">
             <a href={path} className="hover:underline underline-offset-2">
               {product.name}
-              {/* "115x16" alone says nothing to someone who hears it as a link. */}
-              {page.name !== product.name && <span className="sr-only"> — {page.name}</span>}
+              {unseen.length > 0 && <span className="sr-only"> {unseen.join(' ')}</span>}
             </a>
           </h3>
           {product.shortDesc && (
