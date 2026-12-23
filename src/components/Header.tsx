@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { useHashRoute, isInsideProductos, PRODUCTOS_LINK, navigateProductos } from '../lib/router';
+import { useHashRoute, isInsideProductos, navigateProductos } from '../lib/router';
 import { safeScrollToId } from '../lib/nav';
 import CartIcon from './CartIcon';
 
@@ -32,11 +32,6 @@ const Header = () => {
   };
 
   const handleNavClick = (item: typeof NAV_ITEMS[number]) => {
-    if (item.isRoute) {
-      setIsMenuOpen(false);
-      navigateProductos();
-      return;
-    }
     safeScrollToId(item.id, route, { onMobileMenuClose: () => setIsMenuOpen(false) });
   };
 
@@ -46,7 +41,7 @@ const Header = () => {
       // Only update active section when on home page
       if (onProductos) return;
 
-      const sections = NAV_ITEMS.filter((i) => !i.isRoute).map((i) => i.id);
+      const sections = NAV_ITEMS.map((i) => i.id);
       const scrollPosition = window.scrollY + 300;
       for (const section of sections) {
         const element = document.getElementById(section);
@@ -66,7 +61,6 @@ const Header = () => {
   }, [onProductos]);
 
   const isItemActive = (item: typeof NAV_ITEMS[number]) => {
-    if (item.isRoute) return onProductos;
     return !onProductos && activeSection === item.id;
   };
 
@@ -101,32 +95,6 @@ const Header = () => {
           <nav className="hidden lg:flex items-center gap-2">
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
-              if (item.isRoute) {
-                return (
-                  <a
-                    key={item.id}
-                    href={PRODUCTOS_LINK}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(item);
-                    }}
-                    className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 ${
-                      isActive
-                        ? 'text-white font-semibold'
-                        : 'text-white/70 hover:text-white'
-                    }`}
-                    aria-current={isActive ? 'page' : undefined}
-                  >
-                    {item.label}
-                    {isActive && (
-                      <span
-                        className="absolute -bottom-1 left-4 right-4 h-1"
-                        style={{ background: 'var(--accent)' }}
-                      />
-                    )}
-                  </a>
-                );
-              }
               return (
                 <button
                   key={item.id}
@@ -183,25 +151,6 @@ const Header = () => {
           <div className="wrap py-4 flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
-              if (item.isRoute) {
-                return (
-                  <a
-                    key={item.id}
-                    href={PRODUCTOS_LINK}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleNavClick(item);
-                    }}
-                    className={`text-left px-4 py-3 text-sm font-medium transition-colors duration-200 ${
-                      isActive
-                      ? 'text-white bg-white/10 border-l-2 border-accent'
-                      : 'text-white/80 hover:text-white border-l-2 border-transparent'
-                    }`}
-                  >
-                    {item.label}
-                  </a>
-                );
-              }
               return (
                 <button
                   key={item.id}

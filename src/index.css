@@ -315,13 +315,6 @@
     color: var(--paper);
   }
 
-  .service-tab.future {
-    opacity: 0.45;
-    cursor: default;
-  }
-  .service-tab.future:hover {
-    background: var(--paper);
-  }
 
   /* ── Numbered bullets ────────────────────────────── */
 

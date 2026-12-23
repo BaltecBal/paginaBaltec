@@ -81,84 +81,78 @@ const Services = () => {
         </h2>
 
         {/* Tab strip — 3 + 2 on phones, 5 in a row from md. The 1px gaps are the dividers. */}
-        <div role="tablist"
+        <div
+          role="tablist"
           aria-label="Servicios"
-          className="grid grid-cols-6 md:grid-cols-5 gap-px border border-ink-200 bg-ink-200">
+          className="grid grid-cols-6 md:grid-cols-5 gap-px border border-ink-200 bg-ink-200"
+        >
           {services.map((s, i) => (
             <button
               key={s.n}
-              onClick={() => !s.future && setActiveIdx(i)}
-              className={`service-tab ${i === activeIdx ? 'active' : ''} ${s.future ? 'future' : ''} ${i < 3 ? 'col-span-2 md:col-span-1' : 'col-span-3 md:col-span-1'}`}
+              onClick={() => setActiveIdx(i)}
+              className={`service-tab ${i === activeIdx ? 'active' : ''} ${i < 3 ? 'col-span-2 md:col-span-1' : 'col-span-3 md:col-span-1'}`}
               role="tab"
               aria-selected={i === activeIdx}
-              tabIndex={s.future ? -1 : 0}
             >
               <span className="label text-xs md:text-sm leading-tight">
                 <span className="md:hidden">{s.mobile ?? s.short}</span>
                 <span className="hidden md:inline">{s.short}</span>
               </span>
-              {s.future && (
-                <span className="font-mono text-[9px] tracking-[0.15em] uppercase text-ink-300 hidden md:inline">
-                  Próximamente
-                </span>
-              )}
             </button>
           ))}
         </div>
 
         {/* Detail panel */}
-        {!active.future && (
-          <div className="grid grid-cols-1 lg:grid-cols-[7fr_5fr] border border-t-0 border-ink-200">
-            {/* Photo stack, 7:5 like the photos themselves so they show whole — all images mounted & decoded; switching = opacity only (instant, no fetch/decode lag) */}
-            <div className="relative bg-ink-100 aspect-[7/5] lg:aspect-auto lg:min-h-[500px] overflow-hidden">
-              {services.map((s, i) => {
-                const isActive = i === activeIdx;
-                return s.image ? (
-                  <picture key={s.n}>
-                    <source srcSet={`${s.image}.webp`} type="image/webp" />
-                    <img
-                      src={`${s.image}.jpg`}
-                      alt={s.long}
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority={isActive ? 'high' : 'low'}
-                      aria-hidden={!isActive}
-                      draggable={false}
-                      className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out"
-                      style={{ opacity: isActive ? 1 : 0 }}
-                    />
-                  </picture>
-                ) : (
-                  <div
-                    key={s.n}
+        <div className="grid grid-cols-1 lg:grid-cols-[7fr_5fr] border border-t-0 border-ink-200">
+          {/* Photo stack, 7:5 like the photos themselves so they show whole — all images mounted & decoded; switching = opacity only (instant, no fetch/decode lag) */}
+          <div className="relative bg-ink-100 aspect-[7/5] lg:aspect-auto lg:min-h-[500px] overflow-hidden">
+            {services.map((s, i) => {
+              const isActive = i === activeIdx;
+              return s.image ? (
+                <picture key={s.n}>
+                  <source srcSet={`${s.image}.webp`} type="image/webp" />
+                  <img
+                    src={`${s.image}.jpg`}
+                    alt={s.long}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority={isActive ? 'high' : 'low'}
                     aria-hidden={!isActive}
-                    className="absolute inset-0 flex items-end p-8 transition-opacity duration-300 ease-out"
-                    style={{ background: 'var(--navy-800)', opacity: isActive ? 1 : 0 }}
-                  >
-                    <span className="font-bold text-white/10 text-[80px] md:text-[120px] leading-none tracking-[-0.04em]">
-                      {s.n}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Content */}
-            <div className="p-5 md:p-10 flex flex-col">
-              <h3 className="h2 text-navy-900">{active.long}</h3>
-
-              <div className="mt-5 flex-1">
-                {active.bullets.map((b, i) => (
-                  <div key={i} className="bullet">
-                    <span className="bullet-num">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="bullet-text">{b}</span>
-                  </div>
-                ))}
-              </div>
-
-            </div>
+                    draggable={false}
+                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out"
+                    style={{ opacity: isActive ? 1 : 0 }}
+                  />
+                </picture>
+              ) : (
+                <div
+                  key={s.n}
+                  aria-hidden={!isActive}
+                  className="absolute inset-0 flex items-end p-8 transition-opacity duration-300 ease-out"
+                  style={{ background: 'var(--navy-800)', opacity: isActive ? 1 : 0 }}
+                >
+                  <span className="font-bold text-white/10 text-[80px] md:text-[120px] leading-none tracking-[-0.04em]">
+                    {s.n}
+                  </span>
+                </div>
+              );
+            })}
           </div>
-        )}
+
+          {/* Content */}
+          <div className="p-5 md:p-10 flex flex-col">
+            <h3 className="h2 text-navy-900">{active.long}</h3>
+
+            <div className="mt-5 flex-1">
+              {active.bullets.map((b, i) => (
+                <div key={i} className="bullet">
+                  <span className="bullet-num">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="bullet-text">{b}</span>
+                </div>
+              ))}
+            </div>
+
+          </div>
+        </div>
 
         {/* CTA banner — full width below panel */}
         <div className="mt-4 border border-ink-200">
