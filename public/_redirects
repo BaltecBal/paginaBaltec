@@ -1,3 +1,6 @@
 /webmail http://mail.balanceobaltec.com/webmail/ 301
 
-/productos/* /index.html 200
+# Pages written by the build win over this rule. What gets here is a store
+# address without a file: a product published after the last build, which the
+# app shows when the live catalog arrives (see scripts/build.mjs).
+/productos/* /respaldo.html 200
