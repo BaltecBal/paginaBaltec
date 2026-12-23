@@ -31,9 +31,9 @@ const Panel = () => {
   };
 
   return (
-    <section id="panel" className="bloque bg-navy-900 text-white border-t border-white/15">
+    <section id="panel" className="section bg-navy-900 text-white border-t border-white/15">
       <div className="wrap flex flex-col items-center">
-        <h2 className="text-center">Tu servicio, en un panel.</h2>
+        <h2 className="display-3 text-center">Tu servicio, en un panel.</h2>
         <div role="tablist" aria-label="Partes del panel" className="pestanas" onKeyDown={onKeyDown}>
           {TABS.map(({ id, label }, i) => (
             <button

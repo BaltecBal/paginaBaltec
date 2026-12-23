@@ -62,7 +62,6 @@ function App() {
   const { path, q, nav } = useRoute();
   const { store, before, status } = useStore(isStorePath(path));
   const view = viewFor(path, store, before);
-  const isNuevo = view.kind === 'nuevo'; // brings its own contact and footer
 
   useBrowserLayoutEffect(settleScroll, [nav]);
   useEffect(() => applyHead(headFor(viewFor(path, store, before), status)), [path, store, before, status]);
@@ -81,10 +80,10 @@ function App() {
       <ToastProvider>
         <CartProvider>
           <div className="bg-paper min-h-screen">
-            <Header items={isNuevo ? NUEVO_NAV : undefined} />
+            <Header items={view.kind === 'nuevo' ? NUEVO_NAV : undefined} />
             <Page view={view} status={status} />
-            {!isNuevo && <Footer />}
-            {!isNuevo && <WhatsAppFAB />}
+            <Footer />
+            <WhatsAppFAB />
             <CartSidebar />
             <CartBanner />
           </div>

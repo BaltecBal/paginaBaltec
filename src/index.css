@@ -355,22 +355,6 @@
     .nuevo { --side: max(40px, calc((100vw - 1240px) / 2)); }
   }
 
-  .nuevo .bloque, .nuevo #opiniones { padding-block: 80px; }
-  @media (min-width: 768px) {
-    .nuevo .bloque, .nuevo #opiniones { padding-block: 112px; }
-  }
-  @media (min-width: 1280px) {
-    .nuevo .bloque, .nuevo #opiniones { padding-block: 144px; }
-    .nuevo #sensor { padding-block: 100px 56px; }
-    .nuevo #panel { padding-block: 96px; }
-  }
-  .nuevo .bloque h2 {
-    font-weight: 600;
-    font-size: clamp(34px, 5.4vw, 76px);
-    line-height: 1.04;
-    letter-spacing: -0.035em;
-    text-wrap: balance;
-  }
   .nuevo .nota {
     margin-top: 32px;
     font-size: 13px;
@@ -381,7 +365,13 @@
   .nuevo .tira { position: relative; }
 
   /* The sensor as a leaflet: two pages, what changes, and a sum to fill in. */
-  .nuevo #sensor { background: var(--ink-100); }
+  .nuevo #sensor { padding-block: 80px; background: var(--ink-100); } /* the sensor comes out by the top */
+  @media (min-width: 768px) {
+    .nuevo #sensor { padding-block: 112px; }
+  }
+  @media (min-width: 1280px) {
+    .nuevo #sensor { padding-block: 100px 56px; }
+  }
   .nuevo #sensor .nota { margin-top: 24px; text-wrap: pretty; } /* out of the shadow: it takes contrast away */
   .nuevo #sensor .eyebrow { letter-spacing: 0.1em; }
   .nuevo .folleto {
@@ -397,7 +387,11 @@
   }
   .nuevo .tapa h2 {
     margin-top: 14px;
+    font-weight: 600;
     font-size: clamp(34px, 3.6vw, 50px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
   }
   .nuevo .tapa .body-lg { margin-top: 14px; max-width: 26em; text-wrap: pretty; }
   .nuevo .tapa .btn { margin-top: 22px; }
@@ -604,39 +598,6 @@
     }
   }
 
-  /* Services: photo and name. */
-  .nuevo .servicios {
-    display: grid;
-    gap: 40px 24px;
-    margin-top: 40px;
-  }
-  .nuevo .servicios img {
-    width: calc(100% + 40px);
-    max-width: none;
-    margin-inline: -20px;
-    aspect-ratio: 7 / 5;
-    object-fit: cover;
-  }
-  .nuevo .servicios h3 {
-    margin-top: 14px;
-    font-weight: 600;
-    font-size: clamp(19px, 1.7vw, 24px);
-    line-height: 1.25;
-    letter-spacing: -0.02em;
-    color: var(--navy-900);
-  }
-  @media (min-width: 768px) {
-    .nuevo .servicios {
-      grid-template-columns: repeat(6, 1fr);
-      gap: 48px 24px;
-      margin-top: 56px;
-    }
-    .nuevo .servicios li { grid-column: span 2; }
-    .nuevo .servicios li:nth-child(-n + 2) { grid-column: span 3; }
-    .nuevo .servicios img { width: 100%; margin-inline: 0; aspect-ratio: 4 / 5; }
-    .nuevo .servicios li:nth-child(-n + 2) img { aspect-ratio: 7 / 5; }
-    .nuevo .servicios li:last-child img { object-position: 24% 50%; } /* the coupling, between the two lasers */
-  }
   /* The panel: four words and one screenshot. */
   .nuevo .pestanas {
     display: flex;
@@ -696,51 +657,6 @@
     color: var(--navy-900);
   }
   .nuevo .tira a:hover > span { text-decoration: underline; text-underline-offset: 4px; }
-
-  .nuevo .logos {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    align-items: center;
-    gap: 36px 28px;
-  }
-  .nuevo .logos img { width: auto; max-width: 100%; max-height: 56px; margin-inline: auto; }
-  @media (min-width: 768px) {
-    .nuevo .logos { grid-template-columns: repeat(6, 1fr); gap: 40px; }
-  }
-
-  .nuevo .whatsapp {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.28em;
-    margin-top: clamp(28px, 4vw, 56px);
-    font-weight: 600;
-    font-size: clamp(32px, 9.4vw, 116px);
-    line-height: 1.1;
-    letter-spacing: -0.04em;
-    white-space: nowrap;
-  }
-  .nuevo .whatsapp img { width: 0.74em; height: 0.74em; filter: invert(1); }
-  .nuevo .whatsapp:hover { text-decoration: underline; text-decoration-thickness: 0.04em; text-underline-offset: 0.14em; }
-  .nuevo .datos {
-    display: grid;
-    margin-top: clamp(40px, 5vw, 80px);
-    font-style: normal;
-    font-size: 17px;
-    line-height: 1.45;
-  }
-  .nuevo .datos > * {
-    display: flex;
-    align-items: center;
-    min-height: 56px;
-    padding-block: 14px;
-    border-top: 1px solid rgb(255 255 255 / 0.2);
-  }
-  .nuevo .datos a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  @media (min-width: 1024px) {
-    .nuevo .datos { grid-template-columns: auto auto 1fr auto; }
-    .nuevo .datos > * { align-items: flex-start; padding-right: 48px; }
-    .nuevo .datos > :last-child { padding-right: 0; }
-  }
 }
 
 /* ── Animations ──────────────────────────────────────── */

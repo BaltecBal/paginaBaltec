@@ -59,7 +59,7 @@ const Cost = () => {
 
 /** The sensor as a leaflet: the problem, what changes, and what a breakdown costs. */
 const Folleto = () => (
-  <section id="sensor" className="bloque">
+  <section id="sensor" className="section">
     <div className="wrap">
       <div className="folleto">
         <div className="tapa">
