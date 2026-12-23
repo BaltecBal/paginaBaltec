@@ -9,11 +9,11 @@ const clients = [
 
 const Clients = () => {
   return (
-    <section id="clientes" className="py-24" style={{ background: 'var(--navy-900)' }} aria-label="Clientes de Balanceo Baltec SRL">
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10 mb-16">
+    <section id="clientes" className="section" style={{ background: 'var(--navy-900)' }} aria-label="Clientes de Balanceo Baltec SRL">
+      <div className="wrap mb-10 md:mb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16 items-end">
           <div>
-            <h2 className="display-3 text-white mt-6">
+            <h2 className="display-3 text-white">
               Confianza de empresas <em className="underline-hand-white">líderes en Argentina.</em>
             </h2>
           </div>

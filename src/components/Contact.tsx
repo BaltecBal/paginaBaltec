@@ -52,9 +52,9 @@ const Contact = () => {
   }, []);
 
   return (
-    <section id="contacto" className="py-24" style={{ background: 'var(--ink-50)' }}>
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
-        <h2 className="display-3 text-navy-900 mb-12">
+    <section id="contacto" className="section" style={{ background: 'var(--ink-50)' }}>
+      <div className="wrap">
+        <h2 className="display-3 text-navy-900 mb-8 md:mb-12">
           Hablemos de su <em className="underline-hand-blue">proyecto.</em>
         </h2>
 
@@ -126,15 +126,15 @@ const Contact = () => {
                 />
               </div>
 
-              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-                <label className="inline-flex items-center cursor-pointer select-none">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-6">
+                <label className="inline-flex items-center min-h-[44px] cursor-pointer select-none">
                   <input
                     type="checkbox"
                     className="sr-only peer"
                     checked={captchaVerified}
                     onChange={() => setCaptchaVerified(true)}
                   />
-                  <div className="relative w-11 h-6 bg-ink-200 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:border-ink-200 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy-800" />
+                  <div className="relative w-11 h-6 flex-shrink-0 bg-ink-300 rounded-full peer-focus-visible:ring-2 peer-focus-visible:ring-navy-600 peer-focus-visible:ring-offset-2 peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border after:border-ink-200 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-navy-800" />
                   <div className="flex items-center ml-3 gap-2 text-ink-500">
                     <ShieldCheck className="w-4 h-4" />
                     <span className="text-sm">No soy un robot</span>
@@ -144,7 +144,7 @@ const Contact = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn btn-primary"
+                  className="btn btn-primary w-full sm:w-auto disabled:opacity-60 disabled:cursor-wait"
                 >
                   <Send className="w-4 h-4" />
                   <span>{isSubmitting ? 'Enviando...' : 'Enviar mensaje'}</span>

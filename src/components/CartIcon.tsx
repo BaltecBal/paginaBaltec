@@ -44,7 +44,7 @@ const CartIcon = ({ variant = 'header', className = '', onClick }: CartIconProps
     <button
       type="button"
       onClick={handleClick}
-      className={`relative inline-flex items-center justify-center w-10 h-10 transition-colors ${
+      className={`relative inline-flex items-center justify-center w-11 h-11 transition-colors ${
         isOpen ? 'text-accent' : 'text-white/80 hover:text-white'
       } ${className}`}
       aria-label={`Carrito${showBadge ? ` (${count} ${count === 1 ? 'producto' : 'productos'})` : ''}`}
@@ -52,7 +52,7 @@ const CartIcon = ({ variant = 'header', className = '', onClick }: CartIconProps
       <ShoppingCart className="w-5 h-5" />
       {showBadge && (
         <span
-          className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-mono rounded-full"
+          className="absolute top-0 right-0 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-mono rounded-full"
           style={{ background: 'var(--accent)', color: 'white' }}
         >
           {totalUnits}

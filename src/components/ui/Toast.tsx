@@ -41,7 +41,7 @@ export const ToastProvider = ({ children }: { children: ReactNode }) => {
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 flex flex-col items-center space-y-2 pointer-events-none">
+      <div className="fixed bottom-20 left-1/2 transform -translate-x-1/2 z-[70] w-max max-w-[calc(100vw-40px)] flex flex-col items-center space-y-2 pointer-events-none">
         {toasts.map((toast) => (
           <Toast 
             key={toast.id} 
@@ -97,7 +97,7 @@ const Toast = ({ toast, onClose }: { toast: ToastItem; onClose: () => void }) =>
         <button 
           onClick={onClose}
           className="text-white/70 hover:text-white focus:outline-none"
-          aria-label="Close"
+          aria-label="Cerrar"
         >
           <X size={16} />
         </button>

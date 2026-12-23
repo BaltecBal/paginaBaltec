@@ -56,11 +56,34 @@
     overflow-x: hidden;
     overflow-x: clip;
   }
+
+  /* Keyboard focus: white + navy ring, visible on light and dark sections. */
+  :where(a, button, input[type='checkbox']):focus-visible {
+    outline: 2px solid var(--paper);
+    box-shadow: 0 0 0 4px var(--navy-600);
+  }
 }
 
 /* ── Typography ──────────────────────────────────────── */
 
 @layer components {
+  /* Page container: the one side margin every section shares, header to footer. */
+  .wrap {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 20px;
+  }
+  @media (min-width: 768px) {
+    .wrap { padding-inline: 40px; }
+  }
+
+  /* Vertical rhythm of the home sections. */
+  .section { padding-block: 56px; }
+  @media (min-width: 768px) {
+    .section { padding-block: 96px; }
+  }
+
   .display-1 {
     font-family: var(--f-sans);
     font-weight: 700;
@@ -151,8 +174,10 @@
   .btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 14px 22px;
+    min-height: 44px;
+    padding: 12px 22px;
     font-family: var(--f-sans);
     font-weight: 500;
     font-size: 14px;
@@ -238,7 +263,8 @@
     transition: border-color 0.2s;
   }
   .field-input::placeholder {
-    color: var(--ink-300);
+    color: var(--ink-500);
+    opacity: 0.85;
   }
   .field-input:focus {
     border-bottom-color: var(--navy-600);
@@ -260,13 +286,8 @@
     gap: 6px;
     padding: 20px 12px;
     background: var(--paper);
-    border-right: 1px solid var(--ink-200);
-    border-bottom: 1px solid var(--ink-200);
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
-  }
-  .service-tab:last-child {
-    border-right: none;
   }
   .service-tab .num {
     font-family: var(--f-mono);
@@ -294,13 +315,6 @@
     color: var(--paper);
   }
 
-  .service-tab.future {
-    opacity: 0.45;
-    cursor: default;
-  }
-  .service-tab.future:hover {
-    background: var(--paper);
-  }
 
   /* ── Numbered bullets ────────────────────────────── */
 
