@@ -81,7 +81,7 @@ const Header = () => {
         background: scrolled ? 'rgba(20, 45, 99, 0.92)' : 'var(--navy-900)',
       }}
     >
-      <div className="max-w-[1320px] mx-auto px-6 md:px-10">
+      <div className="wrap">
         <div className="flex items-center justify-between h-20">
           {/* Logo + divider + tagline */}
           <button
@@ -90,7 +90,7 @@ const Header = () => {
             aria-label="Baltec — Inicio"
           >
             <img src="/baltec.png" alt="Baltec" className="h-9 md:h-10 w-auto" />
-            <span className="font-mono text-[9px] tracking-[0.15em] uppercase text-white/60 border-l border-white/20 pl-3 leading-tight">
+            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/70 border-l border-white/20 pl-3 leading-tight">
               Balanceo
               <br />
               Industrial
@@ -98,7 +98,7 @@ const Header = () => {
           </button>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-2">
+          <nav className="hidden lg:flex items-center gap-2">
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
               if (item.isRoute) {
@@ -163,11 +163,12 @@ const Header = () => {
           </nav>
 
           {/* Mobile top-right: cart + burger */}
-          <div className="md:hidden flex items-center gap-1">
+          <div className="lg:hidden flex items-center gap-1">
             <CartIcon variant="header" />
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="p-2 text-white"
+              className="inline-flex items-center justify-center w-11 h-11 -mr-2.5 text-white"
+              aria-expanded={isMenuOpen}
               aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
             >
               {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -178,8 +179,8 @@ const Header = () => {
 
       {/* Mobile dropdown */}
       {isMenuOpen && (
-        <div className="md:hidden border-t border-white/10" style={{ background: 'var(--navy-900)' }}>
-          <div className="max-w-[1320px] mx-auto px-6 py-4 flex flex-col gap-1">
+        <div className="lg:hidden border-t border-white/10" style={{ background: 'var(--navy-900)' }}>
+          <div className="wrap py-4 flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
               if (item.isRoute) {
@@ -192,7 +193,9 @@ const Header = () => {
                       handleNavClick(item);
                     }}
                     className={`text-left px-4 py-3 text-sm font-medium transition-colors duration-200 ${
-                      isActive ? 'text-accent' : 'text-white/70 hover:text-white'
+                      isActive
+                      ? 'text-white bg-white/10 border-l-2 border-accent'
+                      : 'text-white/80 hover:text-white border-l-2 border-transparent'
                     }`}
                   >
                     {item.label}
@@ -204,7 +207,9 @@ const Header = () => {
                   key={item.id}
                   onClick={() => handleNavClick(item)}
                   className={`text-left px-4 py-3 text-sm font-medium transition-colors duration-200 ${
-                    isActive ? 'text-accent' : 'text-white/70 hover:text-white'
+                    isActive
+                      ? 'text-white bg-white/10 border-l-2 border-accent'
+                      : 'text-white/80 hover:text-white border-l-2 border-transparent'
                   }`}
                 >
                   {item.label}
