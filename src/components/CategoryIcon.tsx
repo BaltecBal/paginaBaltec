@@ -9,6 +9,13 @@ interface IconProps {
   className?: string;
 }
 
+/**
+ * Point at `r` from the center. Rounded: Node (which writes the HTML) and the
+ * browser disagree in the last decimal, and React would see another drawing.
+ */
+const at = (r: number, rad: number): string =>
+  `${(24 + r * Math.cos(rad)).toFixed(2)} ${(24 + r * Math.sin(rad)).toFixed(2)}`;
+
 const stroke = {
   fill: 'none',
   stroke: 'currentColor',
@@ -76,13 +83,7 @@ export const ImpulsoresIcon = ({ className }: IconProps): ReactElement => (
     {/* 6 curved blades */}
     {[0, 60, 120, 180, 240, 300].map((deg) => {
       const rad = (deg * Math.PI) / 180;
-      const x1 = 24 + 3 * Math.cos(rad);
-      const y1 = 24 + 3 * Math.sin(rad);
-      const x2 = 24 + 16 * Math.cos(rad - 0.3);
-      const y2 = 24 + 16 * Math.sin(rad - 0.3);
-      const xm = 24 + 14 * Math.cos(rad - 0.5);
-      const ym = 24 + 14 * Math.sin(rad - 0.5);
-      return <path key={deg} d={`M${x1} ${y1} Q${xm} ${ym} ${x2} ${y2}`} {...stroke} />;
+      return <path key={deg} d={`M${at(3, rad)} Q${at(14, rad - 0.5)} ${at(16, rad - 0.3)}`} {...stroke} />;
     })}
   </svg>
 );
@@ -97,11 +98,7 @@ export const TurbinasIcon = ({ className }: IconProps): ReactElement => (
     {/* 8 radial blades */}
     {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
       const rad = (deg * Math.PI) / 180;
-      const x1 = 24 + 3 * Math.cos(rad);
-      const y1 = 24 + 3 * Math.sin(rad);
-      const x2 = 24 + 14 * Math.cos(rad);
-      const y2 = 24 + 14 * Math.sin(rad);
-      return <line key={deg} x1={x1} y1={y1} x2={x2} y2={y2} {...stroke} />;
+      return <path key={deg} d={`M${at(3, rad)} L${at(14, rad)}`} {...stroke} />;
     })}
     {/* Center shaft */}
     <line x1="24" y1="38" x2="24" y2="44" {...stroke} />
@@ -113,19 +110,7 @@ export const VentiladoresIcon = ({ className }: IconProps): ReactElement => (
     {/* 5 curved fan blades (asymmetric like a real fan) */}
     {[0, 72, 144, 216, 288].map((deg) => {
       const rad = (deg * Math.PI) / 180;
-      const cx = 24 + 4 * Math.cos(rad);
-      const cy = 24 + 4 * Math.sin(rad);
-      const tip = 24 + 16 * Math.cos(rad);
-      const tipY = 24 + 16 * Math.sin(rad);
-      const ctl = 24 + 10 * Math.cos(rad + 1.0);
-      const ctlY = 24 + 10 * Math.sin(rad + 1.0);
-      return (
-        <path
-          key={deg}
-          d={`M${cx} ${cy} Q${ctl} ${ctlY} ${tip} ${tipY}`}
-          {...stroke}
-        />
-      );
+      return <path key={deg} d={`M${at(4, rad)} Q${at(10, rad + 1)} ${at(16, rad)}`} {...stroke} />;
     })}
     {/* Center hub */}
     <circle cx="24" cy="24" r="2.5" {...stroke} />

@@ -140,6 +140,9 @@ const AllReviews = ({
   reviews: Review[];
 }) => {
   const ref = useRef<HTMLDialogElement>(null);
+  // The strip already has the reviews in the page: the dialog fills up later.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
     const dlg = ref.current;
@@ -185,7 +188,7 @@ const AllReviews = ({
         </header>
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4">
-          {reviews.map((r, i) => (
+          {ready && reviews.map((r, i) => (
             <article key={i} className="py-4 border-b border-ink-100 last:border-b-0">
               <Who review={r} hue={HUES[i % HUES.length]} size={48} />
               {r.text ? (

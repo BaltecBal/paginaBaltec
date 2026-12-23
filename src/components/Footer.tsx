@@ -1,23 +1,20 @@
+import { useEffect, useState } from 'react';
 import { Mail, Phone, MapPin, MessageSquare, Clock } from 'lucide-react';
-import { useHashRoute, isInsideProductos } from '../lib/router';
-import { safeScrollToId } from '../lib/nav';
+import { STORE_PATH } from '../lib/router';
+
+const NAV = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Servicios', href: '/#servicios' },
+  { label: 'Productos', href: STORE_PATH },
+  { label: 'Nosotros', href: '/#nosotros' },
+  { label: 'Clientes', href: '/#clientes' },
+  { label: 'Contacto', href: '/#contacto' },
+];
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
-  const route = useHashRoute();
-  const onProductos = isInsideProductos(route);
-
-  const scrollToSection = (id: string) => {
-    safeScrollToId(id, route);
-  };
-
-  const handleHomeClick = (label: string) => {
-    if (label === 'Inicio' && onProductos) {
-      window.location.hash = '';
-      return;
-    }
-    scrollToSection(label.toLowerCase());
-  };
+  // The page is written days before it is seen: the year is the visitor's.
+  const [year, setYear] = useState<number>();
+  useEffect(() => setYear(new Date().getFullYear()), []);
 
   return (
     <footer style={{ background: 'var(--navy-900)' }} className="pt-12 md:pt-16 pb-8" aria-label="Pie de página Balanceo Baltec">
@@ -28,7 +25,8 @@ const Footer = () => {
           <div>
             <img src="/baltec.png" alt="Baltec" className="h-10 md:h-12 w-auto mb-3" />
             <p className="text-sm text-ink-300 leading-relaxed">
-              Especialistas en balanceo dinámico industrial con más de 40 años de experiencia.
+              Especialistas en balanceo dinámico industrial con más de 40 años de experiencia. También
+              vendemos productos y repuestos.
             </p>
           </div>
 
@@ -38,14 +36,14 @@ const Footer = () => {
               Navegación
             </h3>
             <div className="flex flex-col gap-0.5">
-              {['Inicio', 'Servicios', 'Nosotros', 'Clientes', 'Contacto'].map(label => (
-                <button
+              {NAV.map(({ label, href }) => (
+                <a
                   key={label}
-                  onClick={() => handleHomeClick(label)}
-                  className="text-left min-h-[32px] text-white/70 hover:text-white transition-colors text-sm"
+                  href={href}
+                  className="flex items-center min-h-[32px] text-white/70 hover:text-white transition-colors text-sm"
                 >
                   {label}
-                </button>
+                </a>
               ))}
             </div>
           </div>
@@ -104,7 +102,7 @@ const Footer = () => {
 
         <div className="border-t border-white/10 mt-10 md:mt-12 pt-6 flex flex-col md:flex-row justify-between items-center gap-2">
           <p className="text-white/60 text-xs">
-            © {currentYear} Balanceo Baltec S.R.L. Todos los derechos reservados.
+            © {year} Balanceo Baltec S.R.L. Todos los derechos reservados.
           </p>
           <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-white/60">
             Buenos Aires · Argentina

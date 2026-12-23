@@ -11,8 +11,9 @@ export interface Product {
   marca: string;
   shortDesc: string;
   image?: string;
-  tipo?: 'Estriado' | 'Refrigerante';
+  tipo?: string;
   subGroup?: string;
+  sku?: string;
 }
 
 export interface Category {
@@ -39,7 +40,7 @@ const toProduct = (
   name: p.name,
   marca: p.marca,
   shortDesc: p.shortDesc,
-  tipo: p.tipo as 'Estriado' | 'Refrigerante' | undefined,
+  tipo: p.tipo,
   subGroup: p.subGroup,
 });
 
@@ -1015,7 +1016,7 @@ export const categories: Category[] = [
     items: bornerasItems,
   },
   {
-    id: 'cajas',
+    id: 'cajas-de-conexion-y-cubrecapacitor', // same id as the panel: same address
     name: 'Cajas de conexión y cubrecapacitor',
     description: 'Cajas y cubre-capacitores para protección y conexión de motores monofásicos, con terminales en diagonal, paralelo y base plana.',
     items: cajasItems,
@@ -1045,5 +1046,3 @@ export const categories: Category[] = [
     items: ventiladoresItems,
   },
 ];
-
-export const totalItems = categories.reduce((sum, c) => sum + c.items.length, 0);

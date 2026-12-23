@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Menu, X } from 'lucide-react';
-import { useHashRoute, isInsideProductos, navigateProductos } from '../lib/router';
-import { safeScrollToId } from '../lib/nav';
+import { useRoute, isStorePath, STORE_PATH } from '../lib/router';
 import CartIcon from './CartIcon';
 
 const NAV_ITEMS = [
@@ -17,29 +16,16 @@ const Header = () => {
   const [activeSection, setActiveSection] = useState('inicio');
   const [scrolled, setScrolled] = useState(false);
 
-  const route = useHashRoute();
-  const onProductos = isInsideProductos(route);
-
-  const handleLogoClick = () => {
-    setIsMenuOpen(false);
-    if (onProductos) {
-      // Going to home: clear hash and let the new page mount
-      window.location.hash = '';
-      // The home page uses the same onMount scrollToTop; user then scrolls naturally
-    } else {
-      safeScrollToId('inicio', route);
-    }
-  };
-
-  const handleNavClick = (item: typeof NAV_ITEMS[number]) => {
-    safeScrollToId(item.id, route, { onMobileMenuClose: () => setIsMenuOpen(false) });
-  };
+  const { path } = useRoute();
+  const onProductos = isStorePath(path);
+  const onHome = path === '/';
+  const closeMenu = () => setIsMenuOpen(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
       // Only update active section when on home page
-      if (onProductos) return;
+      if (!onHome) return;
 
       const sections = NAV_ITEMS.map((i) => i.id);
       const scrollPosition = window.scrollY + 300;
@@ -58,10 +44,10 @@ const Header = () => {
     window.addEventListener('scroll', handleScroll);
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [onProductos]);
+  }, [onHome]);
 
   const isItemActive = (item: typeof NAV_ITEMS[number]) => {
-    return !onProductos && activeSection === item.id;
+    return onHome && activeSection === item.id;
   };
 
   return (
@@ -78,27 +64,28 @@ const Header = () => {
       <div className="wrap">
         <div className="flex items-center justify-between h-20">
           {/* Logo + divider + tagline */}
-          <button
-            onClick={handleLogoClick}
+          <a
+            href="/"
+            onClick={closeMenu}
             className="flex items-center gap-3 flex-shrink-0"
             aria-label="Baltec — Inicio"
           >
             <img src="/baltec.png" alt="Baltec" className="h-9 md:h-10 w-auto" />
-            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/70 border-l border-white/20 pl-3 leading-tight">
+            <span className="font-mono text-[10px] tracking-[0.12em] uppercase text-white/70 text-center border-l border-white/20 pl-3 leading-tight">
               Balanceo
               <br />
               Industrial
             </span>
-          </button>
+          </a>
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-2">
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
               return (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => handleNavClick(item)}
+                  href={`/#${item.id}`}
                   className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-white font-semibold'
@@ -113,18 +100,18 @@ const Header = () => {
                       style={{ background: 'var(--accent)' }}
                     />
                   )}
-                </button>
+                </a>
               );
             })}
 
             {/* Productos CTA */}
-            <button
-              onClick={navigateProductos}
+            <a
+              href={STORE_PATH}
               className="ml-4 btn btn-ghost-dark"
               aria-current={onProductos ? 'page' : undefined}
             >
               Productos <span className="arrow">→</span>
-            </button>
+            </a>
 
             {/* Cart icon (desktop) */}
             <CartIcon variant="header" className="ml-2" />
@@ -152,9 +139,10 @@ const Header = () => {
             {NAV_ITEMS.map((item) => {
               const isActive = isItemActive(item);
               return (
-                <button
+                <a
                   key={item.id}
-                  onClick={() => handleNavClick(item)}
+                  href={`/#${item.id}`}
+                  onClick={closeMenu}
                   className={`text-left px-4 py-3 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-white bg-white/10 border-l-2 border-accent'
@@ -162,19 +150,17 @@ const Header = () => {
                   }`}
                 >
                   {item.label}
-                </button>
+                </a>
               );
             })}
-            <button
-              onClick={() => {
-                setIsMenuOpen(false);
-                navigateProductos();
-              }}
+            <a
+              href={STORE_PATH}
+              onClick={closeMenu}
               className="mt-2 btn btn-light w-full justify-center"
               aria-current={onProductos ? 'page' : undefined}
             >
               Productos <span className="arrow">→</span>
-            </button>
+            </a>
           </div>
         </div>
       )}

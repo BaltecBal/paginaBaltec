@@ -1,11 +1,20 @@
 # Netlify headers (the site is served by Netlify behind Cloudflare).
 #
-# The HTML shell must always revalidate: it is the only file that points at
-# the current hashed bundle. If a browser or CDN keeps an old index.html, it
-# keeps loading the old bundle — old phone numbers, old copy — forever.
+# The HTML must always revalidate: it is what points at the current hashed
+# bundle. If a browser or CDN keeps an old page, it keeps loading the old
+# bundle — old phone numbers, old copy — forever. Everything under /productos/
+# is HTML written by the build.
 /
   Cache-Control: no-cache
 /index.html
+  Cache-Control: no-cache
+/productos/*
+  Cache-Control: no-cache
+/404.html
+  Cache-Control: no-cache
+/respaldo.html
+  Cache-Control: no-cache
+/sitemap.xml
   Cache-Control: no-cache
 
 # Hashed build assets — filename changes on every edit → safe to cache forever

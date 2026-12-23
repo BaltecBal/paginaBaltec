@@ -1,0 +1,7 @@
+# Cómo construye Netlify el sitio. Lo que dice acá manda sobre lo que esté puesto
+# en el panel de Netlify: tiene que correr «npm run build» entero, porque ahí se
+# escriben las páginas de la tienda, el sitemap y las redirecciones. Con
+# «vite build» solo, esas páginas no existirían.
+[build]
+  command = "npm run build"
+  publish = "dist"
