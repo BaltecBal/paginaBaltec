@@ -1,23 +1,17 @@
 import { Mail, Phone, MapPin, MessageSquare, Clock } from 'lucide-react';
-import { useHashRoute, isInsideProductos } from '../lib/router';
-import { safeScrollToId } from '../lib/nav';
+import { STORE_PATH } from '../lib/router';
+
+const NAV = [
+  { label: 'Inicio', href: '/' },
+  { label: 'Servicios', href: '/#servicios' },
+  { label: 'Productos', href: STORE_PATH },
+  { label: 'Nosotros', href: '/#nosotros' },
+  { label: 'Clientes', href: '/#clientes' },
+  { label: 'Contacto', href: '/#contacto' },
+];
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-  const route = useHashRoute();
-  const onProductos = isInsideProductos(route);
-
-  const scrollToSection = (id: string) => {
-    safeScrollToId(id, route);
-  };
-
-  const handleHomeClick = (label: string) => {
-    if (label === 'Inicio' && onProductos) {
-      window.location.hash = '';
-      return;
-    }
-    scrollToSection(label.toLowerCase());
-  };
 
   return (
     <footer style={{ background: 'var(--navy-900)' }} className="pt-12 md:pt-16 pb-8" aria-label="Pie de página Balanceo Baltec">
@@ -38,14 +32,14 @@ const Footer = () => {
               Navegación
             </h3>
             <div className="flex flex-col gap-0.5">
-              {['Inicio', 'Servicios', 'Nosotros', 'Clientes', 'Contacto'].map(label => (
-                <button
+              {NAV.map(({ label, href }) => (
+                <a
                   key={label}
-                  onClick={() => handleHomeClick(label)}
-                  className="text-left min-h-[32px] text-white/70 hover:text-white transition-colors text-sm"
+                  href={href}
+                  className="flex items-center min-h-[32px] text-white/70 hover:text-white transition-colors text-sm"
                 >
                   {label}
-                </button>
+                </a>
               ))}
             </div>
           </div>

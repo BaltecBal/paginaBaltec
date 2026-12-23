@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MessageCircle, Search, X } from 'lucide-react';
 import SEOHead from './SEOHead';
 import ProductCard from './ProductCard';
 import { type Category } from '../data/products';
 import { useCatalog } from '../lib/catalog';
-import { navigateProductos, navigateProductosCategory } from '../lib/router';
+import { STORE_PATH, setSearch, useRoute, withQuery } from '../lib/router';
 
 const WHATSAPP_NUMBER = '5491535744732';
 
@@ -17,20 +17,13 @@ const norm = (s: string) =>
 
 /**
  * The whole catalog on one slim page: a compact header, category chips that
- * FILTER the single grid (no per-category sub-pages), and the cards. The
- * chips write the hash (#/productos/<id>) so old category links keep working
- * as pre-applied filters and a filtered view stays shareable.
+ * FILTER the single grid, and the cards. Each chip is a link to the category's
+ * own page (/productos/<id>/); the search text travels along in ?q=.
  */
 const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
   const { categories } = useCatalog();
 
   const chipsRef = useRef<HTMLDivElement>(null);
-
-  // A new filter starts from its first product, not from wherever the previous
-  // list was scrolled to (instant: the html has smooth scrolling).
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [categoryId]);
 
   // Exact id first; then first-slug-segment so the bundled short ids and the
   // live catalog's full slugs both resolve (e.g. "cajas" → "cajas-de-…").
@@ -43,7 +36,7 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
     );
   }, [categories, categoryId]);
 
-  const [query, setQuery] = useState('');
+  const { q: query } = useRoute();
 
   // Every typed word must appear somewhere in the product (any order).
   const items = useMemo(() => {
@@ -60,23 +53,22 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
   }, [categories, active, query]);
 
   const onSearch = (value: string) => {
-    setQuery(value);
+    setSearch(value);
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   // On phones the chips scroll sideways: keep the active one in view.
   useEffect(() => {
     const box = chipsRef.current;
-    const on = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    const on = box?.querySelector<HTMLElement>('[aria-current="page"]');
     if (box && on) box.scrollTo({ left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2 });
   }, [active]);
 
-  const chip = (label: string, isActive: boolean, onClick: () => void, key: string) => (
-    <button
-      key={key}
-      type="button"
-      onClick={onClick}
-      aria-pressed={isActive}
+  const chip = (label: string, isActive: boolean, path: string) => (
+    <a
+      key={path}
+      href={withQuery(path, query)}
+      aria-current={isActive ? 'page' : undefined}
       className={`flex-shrink-0 inline-flex items-center h-11 lg:h-10 px-4 text-sm font-medium border transition-colors duration-200 whitespace-nowrap ${
         isActive
           ? 'bg-navy-800 text-white border-navy-800'
@@ -84,7 +76,7 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
       }`}
     >
       {label}
-    </button>
+    </a>
   );
 
   return (
@@ -93,7 +85,7 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
         title="Productos | Baltec — Equipos e Instrumental Industrial"
         description="Catálogo de productos Baltec: borneras, cajas de conexión, capacitores, impulsores, turbinas y ventiladores para motores eléctricos industriales. Consulte por WhatsApp o solicite cotización."
         keywords="borneras, cajas de conexión, capacitores, impulsores, turbinas, ventiladores, motores eléctricos, Baltec, Buenos Aires"
-        canonical="https://www.balanceobaltec.com/#/productos"
+        canonical="https://www.balanceobaltec.com/productos/"
       />
 
       <main className="bg-paper">
@@ -149,10 +141,8 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
             ref={chipsRef}
             className="relative wrap py-3 flex gap-2 overflow-x-auto lg:flex-wrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {chip('Todas', !active, () => navigateProductos(), 'todas')}
-            {categories.map((c) =>
-              chip(c.name, active?.id === c.id, () => navigateProductosCategory(c.id), c.id),
-            )}
+            {chip('Todas', !active, STORE_PATH)}
+            {categories.map((c) => chip(c.name, active?.id === c.id, `${STORE_PATH}${c.id}/`))}
           </div>
         </div>
 
@@ -170,13 +160,9 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
                     ? `Estás buscando solo en ${active.name}.`
                     : 'Probá con otra palabra o consultanos por WhatsApp.'}
                 </p>
-                <button
-                  type="button"
-                  className="btn btn-primary mt-6"
-                  onClick={() => (active ? navigateProductos() : onSearch(''))}
-                >
+                <a href={active ? withQuery(STORE_PATH, query) : STORE_PATH} className="btn btn-primary mt-6">
                   {active ? 'Buscar en todas las categorías' : 'Ver todos los productos'}
-                </button>
+                </a>
               </div>
             )}
             <ul

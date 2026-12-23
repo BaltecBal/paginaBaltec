@@ -1,3 +1,4 @@
+import { useLayoutEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import Problems from './components/Problems';
@@ -16,16 +17,11 @@ import CartBanner from './components/CartBanner';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ToastProvider } from './components/ui/Toast';
 import { CartProvider } from './lib/cart';
-import {
-  useHashRoute,
-  isProductosIndex,
-  isProductosCategory,
-} from './lib/router';
+import { useRoute, isStorePath, settleScroll } from './lib/router';
 
 function App() {
-  const route = useHashRoute();
-  const onProductosIndex = isProductosIndex(route);
-  const { isCategory, categoryId } = isProductosCategory(route);
+  const { path, nav } = useRoute();
+  useLayoutEffect(settleScroll, [nav]);
 
   return (
     <ErrorBoundary>
@@ -34,8 +30,8 @@ function App() {
           <SEOHead />
           <div className="bg-paper min-h-screen">
             <Header />
-            {onProductosIndex || isCategory ? (
-              <Productos categoryId={isCategory ? categoryId : null} />
+            {isStorePath(path) ? (
+              <Productos categoryId={path.split('/')[2] || null} />
             ) : (
               <>
                 <Hero />

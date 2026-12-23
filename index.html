@@ -6,6 +6,13 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+    <script>
+      // Old links to the store (/#/productos/...): straight to the real page,
+      // before painting the home and without a step in the history.
+      (function (m) {
+        if (m) location.replace('/productos' + (m[1] || '') + '/');
+      })(/^#\/productos(\/[^/?#]+)?\/?$/.exec(location.hash));
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Primary SEO -->

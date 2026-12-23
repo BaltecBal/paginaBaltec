@@ -1,1 +1,3 @@
 /webmail http://mail.balanceobaltec.com/webmail/ 301
+
+/productos/* /index.html 200

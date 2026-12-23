@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { X, Trash2, Plus, Minus, MessageCircle, ShoppingCart } from 'lucide-react';
 import { useCart } from '../lib/cart';
-import { navigateProductos } from '../lib/router';
+import { STORE_PATH } from '../lib/router';
 
 const VENTAS_WHATSAPP = '541149397144';
 
@@ -107,16 +107,9 @@ const CartSidebar = () => {
               <p className="body text-ink-500 max-w-xs">
                 Agregá productos desde el catálogo para armar tu lista de cotización.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  navigateProductos();
-                }}
-                className="btn btn-primary mt-6"
-              >
+              <a href={STORE_PATH} onClick={close} className="btn btn-primary mt-6">
                 Ver productos <span className="arrow">→</span>
-              </button>
+              </a>
             </div>
           ) : (
             <ul className="list-none divide-y divide-ink-200 -my-4">
