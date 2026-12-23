@@ -34,6 +34,7 @@ const paths = ['/', STORE_PATH, ...store.byPath.keys()];
 
 export const writePages = (): WrittenPage[] => [
   ...paths.map((path) => write(path, `${path.slice(1)}index.html`)),
+  write('/nuevo/', 'nuevo/index.html'), // not in `paths`: the sitemap comes from there
   write(`${STORE_PATH}-/`, 'respaldo.html'),
   write('/404/', '404.html'),
 ];

@@ -5,7 +5,14 @@ const stats = [
   { num: 'CABA', label: 'Nueva Pompeya, Argentina' },
 ];
 
-const Hero = () => {
+interface HeroProps {
+  /** The sentence under the title. */
+  lead?: string;
+}
+
+const Hero = ({
+  lead = 'Balanceo dinámico en banco e in situ, reparación de equipos rotativos, alineación láser y control de vibraciones. Servicio en CABA y AMBA.',
+}: HeroProps) => {
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -89,7 +96,7 @@ const Hero = () => {
             </h1>
 
             <p className="body-lg mt-8 max-w-[560px]" style={{ color: '#C9D1E0' }}>
-              Balanceo dinámico en banco e in situ, reparación de equipos rotativos, alineación láser y control de vibraciones. Servicio en CABA y AMBA.
+              {lead}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 mt-8">

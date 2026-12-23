@@ -213,6 +213,12 @@ export const headFor = (view: View, status: CatalogStatus): Head => {
           },
         ],
       };
+    case 'nuevo':
+      return {
+        title: 'Balanceo y reparación de equipos rotativos | Baltec',
+        description: 'Reparación y balanceo de equipos rotativos, en taller o en tu planta.',
+        noindex: true,
+      };
     case 'store':
       return {
         title: view.store.title,
