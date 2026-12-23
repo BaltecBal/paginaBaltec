@@ -5,6 +5,9 @@ import StoreHelp from './StoreHelp';
 import { searchable, type CategoryPage, type Store } from '../lib/store';
 import { STORE_PATH, setSearch, useRoute, withQuery } from '../lib/router';
 
+/** "Z 3" and "BML-1" → "z3", "bml1", which is how a code tends to be typed. */
+const glued = (s: string) => s.replace(/([a-z])[\s-]+(?=\d)/g, '$1');
+
 /**
  * The whole catalog on one slim page: a compact header, category chips that
  * FILTER the single grid, and the cards. Each chip is a link to the category's
@@ -13,14 +16,25 @@ import { STORE_PATH, setSearch, useRoute, withQuery } from '../lib/router';
 const Productos = ({ store, active }: { store: Store; active: CategoryPage | null }) => {
   const { q: query } = useRoute();
   const chipsRef = useRef<HTMLDivElement>(null);
+  const boxRef = useRef<HTMLInputElement>(null);
+
+  // The box is in sight before React takes over: what was typed until then counts.
+  useEffect(() => {
+    const typed = boxRef.current?.value;
+    if (typed) setSearch(typed);
+  }, []);
 
   // Every typed word must appear somewhere in the product (any order).
   const items = useMemo(() => {
     const words = searchable(query).split(/\s+/).filter(Boolean);
     return (active?.products ?? store.products).filter(({ product: p, name, category }) => {
       if (words.length === 0) return true;
-      const text = searchable([p.name, name, p.marca, p.shortDesc, p.tipo, category.name].filter(Boolean).join(' '));
-      return words.every((w) => text.includes(w));
+      // A category's description starts by calling it another way: "Condensadores de…".
+      const [alsoCalled] = category.text.split(' ');
+      const text = searchable(
+        [p.name, name, p.marca, p.shortDesc, p.tipo, category.name, alsoCalled].filter(Boolean).join(' '),
+      );
+      return words.every((w) => text.includes(w) || glued(text).includes(glued(w)));
     });
   }, [store, active, query]);
 
@@ -78,6 +92,7 @@ const Productos = ({ store, active }: { store: Store; active: CategoryPage | nul
               aria-hidden="true"
             />
             <input
+              ref={boxRef}
               type="text"
               inputMode="search"
               enterKeyHint="search"
