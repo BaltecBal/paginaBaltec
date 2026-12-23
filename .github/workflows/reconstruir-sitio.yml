@@ -1,0 +1,30 @@
+# Todos los días vuelve a construir el sitio en Netlify, para que lo que se
+# publicó en el panel tenga su propia página y entre en el sitemap sin que
+# nadie haga nada.
+#
+# Necesita el secreto NETLIFY_BUILD_HOOK (Netlify: Site configuration > Build &
+# deploy > Build hooks). Sin él termina bien y no hace nada.
+name: Reconstruir el sitio
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 6:17 en Buenos Aires
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reconstruir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Avisar a Netlify
+        env:
+          HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::notice::Falta el secreto NETLIFY_BUILD_HOOK: no se reconstruye nada."
+            exit 0
+          fi
+          curl --fail --silent --show-error --retry 3 --max-time 30 \
+            --request POST --data '{}' "$HOOK"
