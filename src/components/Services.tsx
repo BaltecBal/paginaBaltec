@@ -71,7 +71,6 @@ const services = [
 
 const Services = () => {
   const [activeIdx, setActiveIdx] = useState(0);
-  const active = services[activeIdx];
 
   return (
     <section id="servicios" className="section bg-white">
@@ -116,7 +115,7 @@ const Services = () => {
                     alt={s.long}
                     loading="eager"
                     decoding="async"
-                    fetchPriority={isActive ? 'high' : 'low'}
+                    {...{ fetchpriority: isActive ? 'high' : 'low' /* React 18 only knows it in lowercase */ }}
                     aria-hidden={!isActive}
                     draggable={false}
                     className="absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-out"
@@ -138,20 +137,21 @@ const Services = () => {
             })}
           </div>
 
-          {/* Content */}
-          <div className="p-5 md:p-10 flex flex-col">
-            <h3 className="h2 text-navy-900">{active.long}</h3>
+          {/* Content — the five services are in the page, one visible at a time */}
+          {services.map((s, i) => (
+            <div key={s.n} className={i === activeIdx ? 'p-5 md:p-10 flex flex-col' : 'hidden'}>
+              <h3 className="h2 text-navy-900">{s.long}</h3>
 
-            <div className="mt-5 flex-1">
-              {active.bullets.map((b, i) => (
-                <div key={i} className="bullet">
-                  <span className="bullet-num">{String(i + 1).padStart(2, '0')}</span>
-                  <span className="bullet-text">{b}</span>
-                </div>
-              ))}
+              <div className="mt-5 flex-1">
+                {s.bullets.map((b, j) => (
+                  <div key={j} className="bullet">
+                    <span className="bullet-num">{String(j + 1).padStart(2, '0')}</span>
+                    <span className="bullet-text">{b}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-
-          </div>
+          ))}
         </div>
 
         {/* CTA banner — full width below panel */}

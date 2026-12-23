@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Mail, Phone, MapPin, MessageSquare, Clock } from 'lucide-react';
 import { STORE_PATH } from '../lib/router';
 
@@ -11,7 +12,9 @@ const NAV = [
 ];
 
 const Footer = () => {
-  const currentYear = new Date().getFullYear();
+  // The page is written days before it is seen: the year is the visitor's.
+  const [year, setYear] = useState<number>();
+  useEffect(() => setYear(new Date().getFullYear()), []);
 
   return (
     <footer style={{ background: 'var(--navy-900)' }} className="pt-12 md:pt-16 pb-8" aria-label="Pie de página Balanceo Baltec">
@@ -98,7 +101,7 @@ const Footer = () => {
 
         <div className="border-t border-white/10 mt-10 md:mt-12 pt-6 flex flex-col md:flex-row justify-between items-center gap-2">
           <p className="text-white/60 text-xs">
-            © {currentYear} Balanceo Baltec S.R.L. Todos los derechos reservados.
+            © {year} Balanceo Baltec S.R.L. Todos los derechos reservados.
           </p>
           <p className="font-mono text-[11px] tracking-[0.16em] uppercase text-white/60">
             Buenos Aires · Argentina

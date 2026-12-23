@@ -55,7 +55,7 @@ const Hero = () => {
               src="/hero-extractor.jpg"
               alt=""
               decoding="async"
-              fetchPriority="low"
+              {...{ fetchpriority: 'low' /* React 18 only knows it in lowercase */ }}
               className="absolute inset-0 w-full h-full object-cover [filter:blur(1.5px)] md:[filter:none] [object-position:70%_center] md:[object-position:center] opacity-30 xl:opacity-[0.55]"
             />
           </picture>
