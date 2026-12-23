@@ -95,31 +95,43 @@ const CartContext = createContext<CartContextValue | null>(null);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [state, dispatch] = useReducer(reducer, { items: [] });
   const [isOpen, setIsOpen] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
-  // Hydrate from localStorage on mount
+  // Load from localStorage on mount and, now that products open in their own
+  // tab, whenever another tab changes the cart.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { items?: CartItem[] };
-      if (parsed && Array.isArray(parsed.items)) {
-        dispatch({ type: 'hydrate', payload: { items: parsed.items } });
+    const load = (raw: string | null) => {
+      try {
+        const parsed = JSON.parse(raw ?? 'null') as { items?: CartItem[] } | null;
+        if (Array.isArray(parsed?.items)) {
+          dispatch({ type: 'hydrate', payload: { items: parsed.items } });
+        }
+      } catch {
+        // Ignore malformed JSON; start fresh
       }
+    };
+    try {
+      load(window.localStorage.getItem(STORAGE_KEY));
     } catch {
-      // Ignore malformed JSON; start fresh
+      // localStorage disabled: the cart lives in this page only
     }
+    setLoaded(true);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY) load(e.newValue);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
   }, []);
 
-  // Persist on change
+  // Persist on change, never before the saved cart has been read
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!loaded) return;
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items }));
     } catch {
       // localStorage full or disabled — silently no-op
     }
-  }, [state.items]);
+  }, [state.items, loaded]);
 
   const add = useCallback(
     (product: { id: string; name: string; shortDesc: string }) =>

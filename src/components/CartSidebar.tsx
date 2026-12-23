@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react';
 import { X, Trash2, Plus, Minus, MessageCircle, ShoppingCart } from 'lucide-react';
 import { useCart } from '../lib/cart';
 import { STORE_PATH } from '../lib/router';
-
-const VENTAS_WHATSAPP = '541149397144';
+import { SALES_WHATSAPP, whatsappUrl } from '../lib/site';
 
 const buildWhatsAppUrl = (
   items: { name: string; quantity: number }[]
@@ -16,8 +15,7 @@ const buildWhatsAppUrl = (
     '',
     `Total: ${totalUnits} ${totalUnits === 1 ? 'unidad' : 'unidades'}.`,
   ];
-  const text = encodeURIComponent(lines.join('\n'));
-  return `https://wa.me/${VENTAS_WHATSAPP}?text=${text}`;
+  return whatsappUrl(SALES_WHATSAPP, lines.join('\n'));
 };
 
 const CartSidebar = () => {
