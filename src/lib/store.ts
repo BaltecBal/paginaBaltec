@@ -66,7 +66,7 @@ const DESCRIPTION_MAX = 155;
 const SLUG_MAX = 80;
 const SITE_SUFFIX = ' | Baltec';
 const ASK = 'Consulte precio y disponibilidad por WhatsApp.';
-const ASK_OR_COME = 'Consulte precio y disponibilidad por WhatsApp o en el taller de Nueva Pompeya, Buenos Aires.';
+const FOR_SALE = 'en venta en Baltec: consulte por WhatsApp o en el taller de Nueva Pompeya, Buenos Aires.';
 
 // ── Text helpers ──────────────────────────────────────────────────────────
 
@@ -317,7 +317,7 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
     path,
     name: c.name,
     text: sentences([c.description, madeBy], Infinity),
-    sale: `${c.name} en venta en Baltec. ${ASK_OR_COME}`,
+    sale: `${c.name} ${FOR_SALE}`,
     title:
       titleWith(`${c.name} `, brands, SITE_SUFFIX) ||
       titleWith(`${c.name} en venta en `, ['Buenos Aires'], SITE_SUFFIX) ||
@@ -342,7 +342,7 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
       brand: brandOf(product),
       type: typeOf(product),
       summary,
-      sale: `${plainName} en venta en Baltec. ${ASK_OR_COME}`,
+      sale: `${plainName} ${FOR_SALE}`,
       title: titleFor(plainName),
       description: sentences(
         [`${plainName}, en venta en Baltec, Buenos Aires`, typeable(summary), ASK],
@@ -397,7 +397,7 @@ export const storeOf = (catalog: Category[]): Store => {
       [`Productos en venta en Baltec, Buenos Aires: ${listOf(names)}`, ASK],
       DESCRIPTION_MAX,
     ),
-    text: `Productos y repuestos para motores eléctricos y equipos rotativos, en venta en Baltec. ${ASK_OR_COME}`,
+    text: `Productos y repuestos para motores eléctricos y equipos rotativos, ${FOR_SALE}`,
     categories,
     products,
     byPath: new Map([...categories, ...products].map((page) => [page.path, page])),
