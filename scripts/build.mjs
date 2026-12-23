@@ -3,7 +3,8 @@
  * The whole build (`npm run build`, what Netlify runs):
  *
  *   1. asks the panel for the catalog; if it does not answer, uses the copy in
- *      src/data/products.ts and says so loudly;
+ *      src/data/products.ts and says so loudly, or fails if a build hook (the
+ *      daily rebuild) started it;
  *   2. builds the browser's bundle with that catalog inside;
  *   3. writes the HTML of every page (home, store, categories, products), the
  *      404, the sitemap, the redirects and respaldo.html, into dist/.
@@ -82,6 +83,12 @@ try {
   const source = JSON.parse(await readFile(join(root, 'src/data/catalog-source.json'), 'utf8'));
   const url = loadEnv(mode, root).VITE_STOCK_CATALOG_URL || source.url;
   snapshot = await askPanel(url, readCatalog);
+  // Netlify sets it when a build hook asked for the build: the daily one, that
+  // nobody watches and only makes sense with a fresh catalog. Failing leaves the
+  // published version, which is newer than the bundled copy.
+  if (!snapshot && process.env.INCOMING_HOOK_TITLE) {
+    throw new Error(`el panel no respondió (${url}): no se reconstruye y queda la versión publicada`);
+  }
   const { categories } = await loader.ssrLoadModule('/src/data/products.ts');
   homeCategories = (snapshot ?? categories).map(({ id, name, items }) => ({ id, name, total: items.length }));
 

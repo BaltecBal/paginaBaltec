@@ -1,6 +1,7 @@
 # Todos los días vuelve a construir el sitio en Netlify, para que lo que se
 # publicó en el panel tenga su propia página y entre en el sitemap sin que
-# nadie haga nada.
+# nadie haga nada. Si el panel no responde en ese momento, el build termina con
+# error y en Netlify queda publicada la versión anterior.
 #
 # Necesita el secreto NETLIFY_BUILD_HOOK (Netlify: Site configuration > Build &
 # deploy > Build hooks). Sin él termina bien y no hace nada.
