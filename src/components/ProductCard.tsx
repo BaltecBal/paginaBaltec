@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Check, Minus, Trash2 } from 'lucide-react';
+import { Plus, Minus, Trash2 } from 'lucide-react';
 import { CategoryIcon } from './CategoryIcon';
 import type { Product } from '../data/products';
 import { useCart } from '../lib/cart';
@@ -21,130 +21,137 @@ const categoryFromId = (id: string): string => {
   return 'cajas';
 };
 
+const stepBtn =
+  'items-center justify-center w-10 flex-shrink-0 text-navy-800 hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors';
+
+/**
+ * Every card has the same skeleton, whatever the product brings: a 4:3 photo
+ * tile, room for two lines of name plus two of description, and a 44px action
+ * row pinned to the bottom. Photos come from the stock panel in any
+ * proportion, so the tile uses `object-contain`: the whole piece is always
+ * visible. Never switch it to `cover`, it crops the product.
+ */
 const ProductCard = ({ product, categoryId }: ProductCardProps) => {
   const { items, add, remove, setQuantity } = useCart();
   const cartItem = items.find((i) => i.id === product.id);
-  const inCart = !!cartItem;
-  const [justAdded, setJustAdded] = useState(false);
-
-  const handleAdd = () => {
-    add({ id: product.id, name: product.name, shortDesc: product.shortDesc });
-    setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 1500);
-  };
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showPhoto = !!product.image && product.image !== failedSrc;
 
   return (
     <article
-      className={`group relative flex flex-col h-full bg-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(20,45,99,0.25)] focus-within:-translate-y-0.5 focus-within:shadow-[0_12px_32px_-12px_rgba(20,45,99,0.25)] ${
-        inCart ? 'border border-navy-800' : 'border border-ink-200 hover:border-navy-800 focus-within:border-navy-800'
+      className={`group relative flex flex-col h-full bg-white border transition-[border-color,box-shadow] duration-200 hover:border-navy-800 hover:shadow-[0_12px_32px_-12px_rgba(20,45,99,0.25)] ${
+        cartItem ? 'border-navy-800' : 'border-ink-200'
       }`}
     >
-      <div className="relative aspect-[16/9] sm:aspect-[16/10] bg-ink-100 overflow-hidden border-b border-ink-200">
-        {product.image ? (
+      <div
+        className={`relative aspect-[4/3] border-b border-ink-200 ${showPhoto ? 'bg-white' : 'bg-ink-50'}`}
+      >
+        {showPhoto ? (
           <img
             src={product.image}
             alt={product.name}
             loading="lazy"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            onError={() => setFailedSrc(product.image ?? null)}
+            className="absolute inset-0 w-full h-full object-contain p-2 sm:p-3"
           />
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center text-navy-800 transition-transform duration-500 ease-out group-hover:scale-105">
+          <div className="absolute inset-0 flex items-center justify-center text-navy-800">
             <CategoryIcon
               categoryId={categoryId ?? categoryFromId(product.id)}
-              className="w-16 h-16"
+              className="w-14 h-14 sm:w-16 sm:h-16"
             />
           </div>
         )}
-        {inCart && (
-          <span
-            className="absolute top-2 left-2 caption uppercase tracking-[0.18em] px-2 py-1"
-            style={{ background: 'var(--accent)', color: 'white', fontSize: '10px' }}
-          >
-            En tu carrito
-          </span>
+        {cartItem && (
+          <span className="sr-only">En tu carrito</span>
         )}
       </div>
 
-      <div className="flex flex-col flex-1 p-3 sm:p-5">
+      <div className="flex flex-col flex-1 p-3 sm:p-4">
+        {/* Two lines of name + two of description, so rows match each other
+            too. The clamped <p> must not grow itself: stretched past its
+            clamp, the hidden lines show below the ellipsis. */}
+        <div className="min-h-[4.85rem] sm:min-h-[5.4rem]">
+          <h3 className="text-sm sm:text-base font-semibold leading-snug sm:leading-snug text-navy-900 break-words">
+            {product.name}
+          </h3>
+          {product.shortDesc && (
+            <p className="mt-1.5 text-xs sm:text-[13px] leading-snug sm:leading-snug text-ink-500 line-clamp-3">
+              {product.shortDesc}
+            </p>
+          )}
+        </div>
         {product.tipo && (
-          <div className="mb-2">
-            <span className="caption uppercase tracking-[0.18em] text-accent">
-              {product.tipo}
-            </span>
-          </div>
+          <p className="mt-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.12em] text-accent">
+            {product.tipo}
+          </p>
         )}
 
-        <h3 className="text-sm sm:text-xl font-semibold leading-snug text-navy-900 mb-1.5 sm:mb-2 break-words">{product.name}</h3>
-        <p className="text-xs sm:text-[13px] leading-snug sm:leading-normal text-ink-500 mb-3 sm:mb-4 line-clamp-2 sm:line-clamp-3 flex-1">{product.shortDesc}</p>
-
-        {inCart ? (
-          <div className="mt-auto pt-4 border-t border-ink-100">
-            <div className="flex items-center justify-between gap-2">
-              {/* Quantity stepper */}
-              <div className="inline-flex items-center border border-navy-800">
+        <div className="mt-auto pt-3 sm:pt-4">
+          {cartItem ? (
+            <div className="flex gap-1">
+              <div className="flex flex-1 min-w-0 h-11 border border-navy-800">
+                {/* On phones there is no room for a separate bin, so at one
+                    unit the minus becomes "quitar". */}
+                {cartItem.quantity === 1 && (
+                  <button
+                    type="button"
+                    onClick={() => remove(product.id)}
+                    className={`inline-flex sm:hidden ${stepBtn}`}
+                    aria-label={`Quitar ${product.name} del carrito`}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setQuantity(product.id, cartItem.quantity - 1)}
                   disabled={cartItem.quantity <= 1}
-                  className="inline-flex items-center justify-center w-11 h-11 text-navy-800 hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+                  className={`${cartItem.quantity === 1 ? 'hidden sm:inline-flex' : 'inline-flex'} ${stepBtn}`}
                   aria-label={`Disminuir cantidad de ${product.name}`}
                 >
                   <Minus className="w-4 h-4" />
                 </button>
-                <span
-                  className="inline-flex items-center justify-center min-w-[48px] h-11 font-mono text-base text-navy-900 border-x border-navy-800"
-                  aria-label={`Cantidad en carrito: ${cartItem.quantity}`}
-                >
+                <span className="flex flex-1 items-center justify-center font-mono text-base text-navy-900 border-x border-navy-800">
+                  <span className="sr-only">Cantidad en carrito: </span>
                   {cartItem.quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity(product.id, cartItem.quantity + 1)}
                   disabled={cartItem.quantity >= 99}
-                  className="inline-flex items-center justify-center w-11 h-11 text-navy-800 hover:bg-ink-100 disabled:opacity-30 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors"
+                  className={`inline-flex ${stepBtn}`}
                   aria-label={`Aumentar cantidad de ${product.name}`}
                 >
                   <Plus className="w-4 h-4" />
                 </button>
               </div>
-
-              {/* Remove */}
               <button
                 type="button"
                 onClick={() => remove(product.id)}
-                className="inline-flex items-center justify-center w-11 h-11 text-ink-500 hover:text-accent hover:bg-ink-100 transition-colors"
+                className="hidden sm:inline-flex items-center justify-center w-10 h-11 flex-shrink-0 text-ink-500 hover:text-accent hover:bg-ink-100 transition-colors"
                 aria-label={`Quitar ${product.name} del carrito`}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
             </div>
-          </div>
-        ) : (
-          <div className="mt-auto pt-4 border-t border-ink-100">
+          ) : (
             <button
               type="button"
-              onClick={handleAdd}
-              className={`btn w-full justify-center transition-colors duration-200 text-xs sm:text-sm whitespace-nowrap px-2 min-h-[40px] sm:min-h-[44px] ${
-                justAdded ? 'btn-light' : 'btn-primary'
-              }`}
+              onClick={() =>
+                add({ id: product.id, name: product.name, shortDesc: product.shortDesc })
+              }
+              className="btn btn-primary w-full whitespace-nowrap !px-2"
               aria-label={`Agregar ${product.name} al carrito`}
-              disabled={justAdded}
             >
-              {justAdded ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  Agregado al carrito
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" />
-                  Agregar al carrito
-                </>
-              )}
+              <Plus className="w-4 h-4 flex-shrink-0" />
+              <span>
+                Agregar<span className="hidden sm:inline"> al carrito</span>
+              </span>
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </article>
   );
