@@ -79,7 +79,7 @@ const loader = await createServer({
 });
 
 try {
-  const { readCatalog } = await loader.ssrLoadModule('/src/lib/store.ts');
+  const { readCatalog, storeOf, homeCategoriesOf } = await loader.ssrLoadModule('/src/lib/store.ts');
   const source = JSON.parse(await readFile(join(root, 'src/data/catalog-source.json'), 'utf8'));
   const url = loadEnv(mode, root).VITE_STOCK_CATALOG_URL || source.url;
   snapshot = await askPanel(url, readCatalog);
@@ -90,7 +90,7 @@ try {
     throw new Error(`el panel no respondió (${url}): no se reconstruye y queda la versión publicada`);
   }
   const { categories } = await loader.ssrLoadModule('/src/data/products.ts');
-  homeCategories = (snapshot ?? categories).map(({ id, name, items }) => ({ id, name, total: items.length }));
+  homeCategories = homeCategoriesOf(storeOf(snapshot ?? categories));
 
   await build({ root, mode, plugins: [snapshotPlugin] });
 

@@ -10,6 +10,10 @@
   Cache-Control: no-cache
 /productos/*
   Cache-Control: no-cache
+# Being prepared: out of search engines until it takes the place of the home.
+/nuevo/*
+  Cache-Control: no-cache
+  X-Robots-Tag: noindex
 /404.html
   Cache-Control: no-cache
 /respaldo.html
@@ -24,6 +28,8 @@
 # Images live at stable (unhashed) paths and get replaced occasionally.
 # Fast on repeat visits, but revalidates within a day so updates show up.
 /servicios/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/folleto/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /clientes/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

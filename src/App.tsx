@@ -17,6 +17,8 @@ import NoEncontrado from './components/NoEncontrado';
 import CartSidebar from './components/CartSidebar';
 import CartBanner from './components/CartBanner';
 import ErrorBoundary from './components/ErrorBoundary';
+import Nuevo from './nuevo/Nuevo';
+import { NAV as NUEVO_NAV } from './nuevo/nav';
 import { ToastProvider } from './components/ui/Toast';
 import { CartProvider } from './lib/cart';
 import { useStore, type CatalogStatus } from './lib/catalog';
@@ -40,6 +42,8 @@ const Page = ({ view, status }: { view: View; status: CatalogStatus }) => {
           <FAQ />
         </main>
       );
+    case 'nuevo':
+      return <Nuevo />;
     case 'store':
       return <Productos store={view.store} active={null} />;
     case 'category':
@@ -58,6 +62,7 @@ function App() {
   const { path, q, nav } = useRoute();
   const { store, before, status } = useStore(isStorePath(path));
   const view = viewFor(path, store, before);
+  const isNuevo = view.kind === 'nuevo'; // brings its own contact and footer
 
   useBrowserLayoutEffect(settleScroll, [nav]);
   useEffect(() => applyHead(headFor(viewFor(path, store, before), status)), [path, store, before, status]);
@@ -76,10 +81,10 @@ function App() {
       <ToastProvider>
         <CartProvider>
           <div className="bg-paper min-h-screen">
-            <Header />
+            <Header items={isNuevo ? NUEVO_NAV : undefined} />
             <Page view={view} status={status} />
-            <Footer />
-            <WhatsAppFAB />
+            {!isNuevo && <Footer />}
+            {!isNuevo && <WhatsAppFAB />}
             <CartSidebar />
             <CartBanner />
           </div>

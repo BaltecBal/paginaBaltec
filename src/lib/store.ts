@@ -406,6 +406,26 @@ export const storeOf = (catalog: Category[]): Store => {
   return store;
 };
 
+/** What the home page and /nuevo tell of each category (src/data/home-categories.ts). */
+export interface HomeCategory {
+  id: string;
+  name: string;
+  total: number;
+  /** One product to show: the first with a photo, if any has it. */
+  sample: { name: string; path: string; image?: string };
+}
+
+export const homeCategoriesOf = (store: Store): HomeCategory[] =>
+  store.categories.map(({ id, name, products }) => {
+    const sample = products.find((p) => p.product.image) ?? products[0];
+    return {
+      id,
+      name,
+      total: products.length,
+      sample: { name: sample.name, path: sample.path, image: sample.product.image },
+    };
+  });
+
 /** Same category and as close as possible: type or group, then brand, then size. */
 export const similarTo = (page: ProductPage, max = 4): ProductPage[] => {
   const all = page.category.products;
@@ -425,6 +445,8 @@ export const similarTo = (page: ProductPage, max = 4): ProductPage[] => {
 
 export type View =
   | { kind: 'home' }
+  /** Being prepared: nothing links to it and search engines are told to leave it out. */
+  | { kind: 'nuevo' }
   | { kind: 'store'; store: Store }
   | CategoryPage
   | ProductPage
@@ -453,6 +475,7 @@ const findMoved = (store: Store, categoryId: string, slug: string | undefined) =
  */
 export const viewFor = (path: string, store: Store | null, before: Store | null = null): View => {
   if (path === '/') return { kind: 'home' };
+  if (path === '/nuevo/') return { kind: 'nuevo' };
   if (!path.startsWith(STORE_PATH)) return { kind: 'notFound' };
   const page = path === STORE_PATH ? store && { kind: 'store' as const, store } : store?.byPath.get(path);
   if (page) return page;

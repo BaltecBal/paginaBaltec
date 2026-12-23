@@ -8,7 +8,12 @@ import type { ProductPage } from '../lib/store';
  * `cover`, it crops the product. Without a photo, or if it does not load, the
  * icon of the category.
  */
-const ProductPhoto = ({ page, large = false }: { page: ProductPage; large?: boolean }) => {
+interface ProductPhotoProps {
+  page: { name: string; product: Pick<ProductPage['product'], 'image'>; category: Pick<ProductPage['category'], 'id'> };
+  large?: boolean;
+}
+
+const ProductPhoto = ({ page, large = false }: ProductPhotoProps) => {
   const { image } = page.product;
   const [failedSrc, setFailedSrc] = useState<string>();
   const showPhoto = !!image && image !== failedSrc;

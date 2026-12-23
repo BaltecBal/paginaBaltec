@@ -3,7 +3,12 @@ import { Menu, X } from 'lucide-react';
 import { useRoute, isStorePath, STORE_PATH } from '../lib/router';
 import CartIcon from './CartIcon';
 
-const NAV_ITEMS = [
+interface NavItem {
+  id: string;
+  label: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'servicios', label: 'Servicios' },
   { id: 'nosotros', label: 'Nosotros' },
@@ -11,23 +16,26 @@ const NAV_ITEMS = [
   { id: 'contacto', label: 'Contacto' },
 ];
 
-const Header = () => {
+/** `items`: the sections of the page it is in, instead of those of the home. */
+const Header = ({ items }: { items?: NavItem[] }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('inicio');
   const [scrolled, setScrolled] = useState(false);
 
   const { path } = useRoute();
   const onProductos = isStorePath(path);
-  const onHome = path === '/';
+  const nav = items ?? NAV_ITEMS;
+  const hasSections = !!items || path === '/';
+  const sectionHref = (id: string) => `${items ? '' : '/'}#${id}`;
   const closeMenu = () => setIsMenuOpen(false);
 
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 10);
-      // Only update active section when on home page
-      if (!onHome) return;
+      // Only update active section on the pages that have them
+      if (!hasSections) return;
 
-      const sections = NAV_ITEMS.map((i) => i.id);
+      const sections = ['inicio', ...nav.map((i) => i.id)];
       const scrollPosition = window.scrollY + 300;
       for (const section of sections) {
         const element = document.getElementById(section);
@@ -44,10 +52,10 @@ const Header = () => {
     window.addEventListener('scroll', handleScroll);
     handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [onHome]);
+  }, [hasSections, nav]);
 
-  const isItemActive = (item: typeof NAV_ITEMS[number]) => {
-    return onHome && activeSection === item.id;
+  const isItemActive = (item: NavItem) => {
+    return hasSections && activeSection === item.id;
   };
 
   return (
@@ -80,12 +88,12 @@ const Header = () => {
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-2">
-            {NAV_ITEMS.map((item) => {
+            {nav.map((item) => {
               const isActive = isItemActive(item);
               return (
                 <a
                   key={item.id}
-                  href={`/#${item.id}`}
+                  href={sectionHref(item.id)}
                   className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-white font-semibold'
@@ -105,13 +113,15 @@ const Header = () => {
             })}
 
             {/* Productos CTA */}
-            <a
-              href={STORE_PATH}
-              className="ml-4 btn btn-ghost-dark"
-              aria-current={onProductos ? 'page' : undefined}
-            >
-              Productos <span className="arrow">→</span>
-            </a>
+            {!items && (
+              <a
+                href={STORE_PATH}
+                className="ml-4 btn btn-ghost-dark"
+                aria-current={onProductos ? 'page' : undefined}
+              >
+                Productos <span className="arrow">→</span>
+              </a>
+            )}
 
             {/* Cart icon (desktop) */}
             <CartIcon variant="header" className="ml-2" />
@@ -136,12 +146,12 @@ const Header = () => {
       {isMenuOpen && (
         <div className="lg:hidden border-t border-white/10" style={{ background: 'var(--navy-900)' }}>
           <div className="wrap py-4 flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => {
+            {nav.map((item) => {
               const isActive = isItemActive(item);
               return (
                 <a
                   key={item.id}
-                  href={`/#${item.id}`}
+                  href={sectionHref(item.id)}
                   onClick={closeMenu}
                   className={`text-left px-4 py-3 text-sm font-medium transition-colors duration-200 ${
                     isActive
@@ -153,14 +163,16 @@ const Header = () => {
                 </a>
               );
             })}
-            <a
-              href={STORE_PATH}
-              onClick={closeMenu}
-              className="mt-2 btn btn-light w-full justify-center"
-              aria-current={onProductos ? 'page' : undefined}
-            >
-              Productos <span className="arrow">→</span>
-            </a>
+            {!items && (
+              <a
+                href={STORE_PATH}
+                onClick={closeMenu}
+                className="mt-2 btn btn-light w-full justify-center"
+                aria-current={onProductos ? 'page' : undefined}
+              >
+                Productos <span className="arrow">→</span>
+              </a>
+            )}
           </div>
         </div>
       )}

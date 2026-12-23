@@ -343,6 +343,406 @@
   }
 }
 
+/* ── /nuevo ──────────────────────────────────────────── */
+/* Everything under .nuevo: the home has sections with the same ids. */
+
+@layer components {
+  .nuevo {
+    --side: max(20px, calc((100vw - 1240px) / 2)); /* the margin of .wrap */
+    overflow-x: clip;
+  }
+  @media (min-width: 768px) {
+    .nuevo { --side: max(40px, calc((100vw - 1240px) / 2)); }
+  }
+
+  .nuevo .bloque, .nuevo #opiniones { padding-block: 80px; }
+  @media (min-width: 768px) {
+    .nuevo .bloque, .nuevo #opiniones { padding-block: 112px; }
+  }
+  @media (min-width: 1280px) {
+    .nuevo .bloque, .nuevo #opiniones { padding-block: 144px; }
+    .nuevo #sensor { padding-block: 100px 56px; }
+    .nuevo #panel { padding-block: 96px; }
+  }
+  .nuevo .bloque h2 {
+    font-weight: 600;
+    font-size: clamp(34px, 5.4vw, 76px);
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .nuevo .nota {
+    margin-top: 32px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .nuevo #inicio .body-lg { text-wrap: balance; }
+  .nuevo .tira { position: relative; }
+
+  /* The sensor as a leaflet: two pages, what changes, and a sum to fill in. */
+  .nuevo #sensor { background: var(--ink-100); }
+  .nuevo #sensor .nota { margin-top: 24px; text-wrap: pretty; } /* out of the shadow: it takes contrast away */
+  .nuevo #sensor .eyebrow { letter-spacing: 0.1em; }
+  .nuevo .folleto {
+    display: grid;
+    background: var(--paper);
+    box-shadow: 0 30px 60px -30px rgb(20 45 99 / 0.35);
+  }
+  .nuevo .tapa {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 24px 84px;
+  }
+  .nuevo .tapa h2 {
+    margin-top: 14px;
+    font-size: clamp(34px, 3.6vw, 50px);
+  }
+  .nuevo .tapa .body-lg { margin-top: 14px; max-width: 26em; text-wrap: pretty; }
+  .nuevo .tapa .btn { margin-top: 22px; }
+  .nuevo .tapa ul { width: 100%; margin-top: 26px; }
+  .nuevo .tapa li {
+    padding-block: 8px;
+    border-top: 1px solid var(--ink-200);
+    font-size: 15px;
+    color: var(--ink-800);
+  }
+
+  .nuevo .interior {
+    position: relative;
+    height: 430px;
+    background: var(--navy-900);
+    color: var(--paper);
+  }
+  /* The picture, and the 3D one on top when it is ready. It comes out of the page. */
+  .nuevo .sensor {
+    --lado: 240px;
+    --viaje: 15%;
+    position: absolute;
+    top: -92px;
+    left: -16px;
+    width: var(--lado);
+    aspect-ratio: 1;
+  }
+  .nuevo .sensor > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .nuevo .sensor canvas { visibility: hidden; touch-action: pan-y; cursor: grab; }
+  .nuevo .sensor canvas:active { cursor: grabbing; }
+  .nuevo .sensor canvas[data-ready] { visibility: visible; }
+  .nuevo .sensor img { pointer-events: none; }
+  .nuevo .sensor canvas[data-ready] + img { opacity: 0; }
+
+  /* The chart fills the page: what the vibration is worth, in the zones of the norm. */
+  .nuevo .curva {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .nuevo .curva svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .nuevo .linea { fill: none; stroke: url(#curva-color); stroke-width: 3; stroke-linejoin: round; }
+  .nuevo .margen { fill: rgb(255 255 255 / 0.16); }
+  .nuevo .zona {
+    position: absolute;
+    inset-inline: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 6px 6px 16px;
+    font-size: 13px;
+    color: rgb(255 255 255 / 0.78);
+    background: var(--tono);
+    border-bottom: 1px solid rgb(255 255 255 / 0.16);
+  }
+  .nuevo .zona-0 { --tono: rgb(91 227 138 / 0.1); border: 0; }
+  .nuevo .zona-1 { --tono: rgb(255 255 255 / 0.03); }
+  .nuevo .zona-2 { --tono: rgb(255 198 92 / 0.12); }
+  .nuevo .zona-3 { --tono: rgb(255 122 84 / 0.16); }
+  .nuevo .unidad {
+    position: absolute;
+    top: 10px;
+    right: 6px;
+    width: min-content;
+    font-size: 12px;
+    text-align: right;
+    color: rgb(255 255 255 / 0.78);
+  }
+  .nuevo .unidad span { white-space: nowrap; }
+
+  .nuevo .hito, .nuevo .mide { position: absolute; width: 0; height: 0; }
+  .nuevo .hito { transition: opacity 0.3s, transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .nuevo .hito::before, .nuevo .hito::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    background: var(--punto);
+  }
+  .nuevo .hito::after { box-shadow: 0 0 0 4px var(--navy-900); }
+  .nuevo .hito span { position: absolute; right: 16px; bottom: 10px; white-space: nowrap; font-weight: 600; }
+  .nuevo .avisa { --punto: #FFC65C; }
+  .nuevo .avisa span { bottom: 24px; }
+  .nuevo .rompe { --punto: #FF7A54; }
+  .nuevo .tiempo {
+    position: absolute;
+    bottom: 14px;
+    padding-right: 12px;
+    font-weight: 600;
+    font-size: 1.15em;
+    line-height: 1.15;
+    text-align: right;
+    transition: opacity 0.6s;
+  }
+  .nuevo .tiempo::before { content: ''; float: left; width: 26%; height: 1px; }
+
+  /* While it is drawn: the point that measures, then the warning, then the end. */
+  .nuevo .mide { transition: opacity 0.3s; }
+  .nuevo .mide b {
+    position: absolute;
+    left: 12px;
+    top: 6px; /* under the line: over it are the names of the zones and of the points */
+    font-size: 1.3em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .nuevo .mide::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.22);
+  }
+  .nuevo [data-step='rompe'] .mide { opacity: 0; }
+  .nuevo [data-step='avisa'] .mide b { opacity: 0; } /* on a phone there is no room for it from here on */
+  .nuevo [data-step='mide'] .avisa,
+  .nuevo .curva:not([data-step='rompe']) .rompe { opacity: 0; transform: scale(0.2); }
+  .nuevo .curva:not([data-step='rompe']) .tiempo { opacity: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .nuevo .curva:not([data-step='mide']) .avisa::before { animation: aviso 2.4s ease-out infinite; }
+  }
+
+  .nuevo .cambia li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--ink-200);
+  }
+  .nuevo .cambia s { color: var(--ink-500); font-size: 15px; }
+  .nuevo .cambia strong { font-weight: 600; font-size: 19px; line-height: 1.25; letter-spacing: -0.015em; color: var(--navy-900); text-wrap: balance; }
+
+  .nuevo .cuenta { padding: 18px 24px 22px; }
+  .nuevo .cuenta p {
+    font-weight: 500;
+    font-size: clamp(20px, 2vw, 26px);
+    line-height: 1.6;
+    letter-spacing: -0.015em;
+    color: var(--ink-800);
+    text-wrap: balance;
+  }
+  .nuevo .cuenta span { white-space: nowrap; }
+  .nuevo .cuenta input {
+    min-height: 44px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+    color: var(--navy-700);
+    background: var(--ink-50);
+    border-bottom: 2px solid var(--navy-600);
+    border-radius: 0;
+  }
+  .nuevo .cuenta input:focus { outline: 2px solid var(--navy-600); }
+  .nuevo .cuenta output { font-weight: 700; color: var(--accent); white-space: nowrap; }
+
+  @media (min-width: 768px) {
+    .nuevo .tapa { padding: 44px 48px 120px; }
+    .nuevo .interior { height: 480px; }
+    .nuevo .sensor { --lado: 400px; --viaje: 60%; top: -120px; left: 20px; }
+    .nuevo .curva { font-size: 16px; }
+    .nuevo .avisa span { bottom: 10px; }
+    .nuevo .unidad { right: 14px; width: auto; }
+    .nuevo [data-step='avisa'] .mide b { opacity: 1; }
+    .nuevo .zona { padding: 0 14px 8px 24px; font-size: 14px; }
+    .nuevo .cambia { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--ink-200); }
+    .nuevo .cambia li { padding: 20px 24px; border-bottom: 0; }
+    .nuevo .cambia li + li { border-left: 1px solid var(--ink-200); }
+    .nuevo .cuenta { padding: 16px 48px 22px; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .nuevo .tapa { display: grid; grid-template-columns: 1fr auto; column-gap: 48px; padding-bottom: 80px; }
+    .nuevo .tapa > * { grid-column: 1 / -1; justify-self: start; }
+    .nuevo .tapa .body-lg, .nuevo .tapa .btn { grid-column: 1; }
+    .nuevo .tapa ul { grid-area: 3 / 2 / span 2; align-self: end; margin: 0; }
+  }
+  @media (min-width: 1024px) {
+    .nuevo #sensor { scroll-margin-top: -40px; } /* from the menu, the whole leaflet fits */
+    .nuevo .folleto { grid-template-columns: 5fr 6fr; }
+    .nuevo .cambia, .nuevo .cuenta { grid-column: 1 / -1; }
+    .nuevo .tapa { padding: 40px 72px 28px 48px; }
+    .nuevo .tapa ul { margin-top: auto; padding-top: 26px; }
+    .nuevo .interior { height: auto; min-height: 500px; }
+    /* On the fold, and out by the top. */
+    .nuevo .sensor { --lado: 440px; --viaje: 40%; top: -128px; left: -98px; }
+    .nuevo .cambia li { padding-inline: 48px; }
+  }
+
+  /* With the scroll it crosses its page; where that is not possible, it is in its place. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .nuevo .sensor {
+        animation: sensor-pasa linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  /* Services: photo and name. */
+  .nuevo .servicios {
+    display: grid;
+    gap: 40px 24px;
+    margin-top: 40px;
+  }
+  .nuevo .servicios img {
+    width: calc(100% + 40px);
+    max-width: none;
+    margin-inline: -20px;
+    aspect-ratio: 7 / 5;
+    object-fit: cover;
+  }
+  .nuevo .servicios h3 {
+    margin-top: 14px;
+    font-weight: 600;
+    font-size: clamp(19px, 1.7vw, 24px);
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    color: var(--navy-900);
+  }
+  @media (min-width: 768px) {
+    .nuevo .servicios {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 48px 24px;
+      margin-top: 56px;
+    }
+    .nuevo .servicios li { grid-column: span 2; }
+    .nuevo .servicios li:nth-child(-n + 2) { grid-column: span 3; }
+    .nuevo .servicios img { width: 100%; margin-inline: 0; aspect-ratio: 4 / 5; }
+    .nuevo .servicios li:nth-child(-n + 2) img { aspect-ratio: 7 / 5; }
+    .nuevo .servicios li:last-child img { object-position: 24% 50%; } /* the coupling, between the two lasers */
+  }
+  /* The panel: four words and one screenshot. */
+  .nuevo .pestanas {
+    display: flex;
+    gap: clamp(8px, 3.4vw, 44px);
+    margin-top: clamp(24px, 3vw, 40px);
+  }
+  .nuevo .pestanas button {
+    min-height: 48px;
+    font-weight: 500;
+    font-size: clamp(14px, 3.9vw, 20px);
+    letter-spacing: -0.01em;
+    color: rgb(255 255 255 / 0.7);
+    border-bottom: 2px solid transparent;
+  }
+  .nuevo .pestanas button:hover { color: var(--paper); }
+  .nuevo .pestanas button[aria-selected='true'] {
+    color: var(--paper);
+    border-color: currentColor;
+  }
+  .nuevo .captura {
+    width: calc(100% + 40px);
+    margin: clamp(20px, 2.5vw, 32px) -20px 0;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    border-inline-width: 0;
+  }
+  .nuevo .captura img { width: 100%; height: auto; }
+  @media (min-width: 768px) {
+    .nuevo .captura {
+      width: 100%;
+      max-width: clamp(560px, calc((100vh - 400px) * 1.3), 824px); /* whole on the screen, tabs included */
+      margin-inline: 0;
+      border-inline-width: 1px;
+    }
+  }
+
+  /* One product per category, in a strip that slides if it does not fit. */
+  .nuevo .tira {
+    display: flex;
+    margin-top: 40px;
+    padding-inline: var(--side);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--side);
+  }
+  .nuevo .tira li {
+    flex: 1 0 172px;
+    scroll-snap-align: start;
+    border: 1px solid var(--ink-200);
+  }
+  .nuevo .tira li + li { margin-left: -1px; }
+  .nuevo .tira a { display: block; height: 100%; }
+  .nuevo .tira a > span {
+    display: block;
+    padding: 14px 16px 18px;
+    font-size: 15px;
+    line-height: 1.35;
+    color: var(--navy-900);
+  }
+  .nuevo .tira a:hover > span { text-decoration: underline; text-underline-offset: 4px; }
+
+  .nuevo .logos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    gap: 36px 28px;
+  }
+  .nuevo .logos img { width: auto; max-width: 100%; max-height: 56px; margin-inline: auto; }
+  @media (min-width: 768px) {
+    .nuevo .logos { grid-template-columns: repeat(6, 1fr); gap: 40px; }
+  }
+
+  .nuevo .whatsapp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.28em;
+    margin-top: clamp(28px, 4vw, 56px);
+    font-weight: 600;
+    font-size: clamp(32px, 9.4vw, 116px);
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+  }
+  .nuevo .whatsapp img { width: 0.74em; height: 0.74em; filter: invert(1); }
+  .nuevo .whatsapp:hover { text-decoration: underline; text-decoration-thickness: 0.04em; text-underline-offset: 0.14em; }
+  .nuevo .datos {
+    display: grid;
+    margin-top: clamp(40px, 5vw, 80px);
+    font-style: normal;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .nuevo .datos > * {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding-block: 14px;
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+  }
+  .nuevo .datos a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (min-width: 1024px) {
+    .nuevo .datos { grid-template-columns: auto auto 1fr auto; }
+    .nuevo .datos > * { align-items: flex-start; padding-right: 48px; }
+    .nuevo .datos > :last-child { padding-right: 0; }
+  }
+}
+
 /* ── Animations ──────────────────────────────────────── */
 
 @layer utilities {
@@ -382,6 +782,15 @@
   .animate-fade-in-up {
     animation: fadeInUp 0.3s ease-out forwards;
   }
+}
+
+@keyframes sensor-pasa {
+  0% { transform: translateX(var(--viaje)); }
+  55%, 100% { transform: none; }
+}
+@keyframes aviso {
+  0% { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(4); opacity: 0; }
 }
 
 @keyframes scroll {
