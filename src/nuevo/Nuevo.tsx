@@ -1,3 +1,4 @@
+import About from '../components/About';
 import Clients from '../components/Clients';
 import Contact from '../components/Contact';
 import GoogleReviews from '../components/GoogleReviews';
@@ -10,10 +11,11 @@ import Folleto from './Folleto';
 import Panel from './Panel';
 
 /**
- * /nuevo: what may take the place of the home. Services, reviews, clients and
- * contact are the very sections of the home. New are the sensor, the panel and
- * the strip of products, with few words on purpose. Repairs come first, the sensor
- * is an extra, and what it does is what the panel's code does: nothing is made up.
+ * /nuevo: what may take the place of the home. Services, about, reviews, clients and
+ * contact are the very sections of the home, in its order. New are the sensor, the
+ * panel and the strip of products, with few words on purpose. Repairs come first,
+ * the sensor is an extra, and what it does is what the panel's code does: nothing
+ * is made up.
  */
 const Nuevo = () => (
   <div className="nuevo">
@@ -44,6 +46,8 @@ const Nuevo = () => (
           ))}
         </ul>
       </section>
+
+      <About />
 
       <GoogleReviews />
 

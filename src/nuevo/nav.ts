@@ -4,5 +4,6 @@ export const NAV = [
   { id: 'sensor', label: 'Sensor' },
   { id: 'panel', label: 'Panel' },
   { id: 'tienda', label: 'Tienda' },
+  { id: 'nosotros', label: 'Nosotros' },
   { id: 'contacto', label: 'Contacto' },
 ];
