@@ -13,6 +13,14 @@
         if (m) location.replace('/productos' + (m[1] || '') + '/');
       })(/^#\/productos(\/[^/?#]+)?\/?$/.exec(location.hash));
     </script>
+    <script>
+      // Buttons touched before the code arrives: src/main.tsx presses them then.
+      earlyTaps = new Set();
+      addEventListener('click', function (e) {
+        var button = e.target.closest('button');
+        if (button && window.earlyTaps) earlyTaps.add(button);
+      }, true);
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
     <!-- Title, description, canonical, cards and structured data of each page:

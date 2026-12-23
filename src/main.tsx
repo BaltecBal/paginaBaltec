@@ -20,8 +20,11 @@ const app = (
 const start = async () => {
   const catalog = isStorePath(path) ? await loadSnapshot().catch(() => null) : null;
   const view = viewFor(path, catalog && storeOf(catalog));
+  const taps = window.earlyTaps;
+  window.earlyTaps = undefined;
   if (root.dataset.page === writtenAs(path, view)) {
     hydrateRoot(root, app);
+    taps?.forEach((button) => button.click()); // from here on React attends every click
   } else {
     root.textContent = '';
     createRoot(root).render(app);
