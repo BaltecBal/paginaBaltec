@@ -18,7 +18,9 @@ const NoEncontrado = ({
 }) => {
   // It may take the place of a product that was open, and scrolled, when the live
   // catalog said it is gone.
-  useEffect(() => window.scrollTo({ top: 0, behavior: 'instant' }), []);
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
 
   const inStore = view.kind === 'missing';
   const waiting = inStore && (status === 'loading' || !!view.movedTo);
