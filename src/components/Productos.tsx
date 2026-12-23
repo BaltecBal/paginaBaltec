@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { MessageCircle, Search, X } from 'lucide-react';
 import SEOHead from './SEOHead';
 import ProductCard from './ProductCard';
 import { type Category } from '../data/products';
@@ -8,6 +8,13 @@ import { navigateProductos, navigateProductosCategory } from '../lib/router';
 
 const WHATSAPP_NUMBER = '5491535744732';
 
+/** Lowercase, no accents: "trifasico" finds "trifásico". */
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
 /**
  * The whole catalog on one slim page: a compact header, category chips that
  * FILTER the single grid (no per-category sub-pages), and the cards. The
@@ -15,7 +22,7 @@ const WHATSAPP_NUMBER = '5491535744732';
  * as pre-applied filters and a filtered view stays shareable.
  */
 const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
-  const { categories, totalItems } = useCatalog();
+  const { categories } = useCatalog();
 
   const chipsRef = useRef<HTMLDivElement>(null);
 
@@ -36,13 +43,26 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
     );
   }, [categories, categoryId]);
 
-  const items = useMemo(
-    () =>
-      active
-        ? active.items.map((p) => ({ p, cat: active.id }))
-        : categories.flatMap((c) => c.items.map((p) => ({ p, cat: c.id }))),
-    [categories, active],
-  );
+  const [query, setQuery] = useState('');
+
+  // Every typed word must appear somewhere in the product (any order).
+  const items = useMemo(() => {
+    const words = norm(query).split(/\s+/).filter(Boolean);
+    return (active ? [active] : categories).flatMap((c) =>
+      c.items
+        .filter((p) => {
+          if (words.length === 0) return true;
+          const text = norm([p.name, p.marca, p.shortDesc, p.tipo, c.name].filter(Boolean).join(' '));
+          return words.every((w) => text.includes(w));
+        })
+        .map((p) => ({ p, cat: c.id })),
+    );
+  }, [categories, active, query]);
+
+  const onSearch = (value: string) => {
+    setQuery(value);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   // On phones the chips scroll sideways: keep the active one in view.
   useEffect(() => {
@@ -83,15 +103,48 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
             <h1 className="text-2xl md:text-3xl font-semibold text-white">
               Productos<span className="text-accent">.</span>
             </h1>
-            <p className="text-white/70 text-sm whitespace-nowrap">
-              <span className="font-mono text-white">{active ? items.length : totalItems}</span>{' '}
+            <p className="text-white/70 text-sm whitespace-nowrap" role="status">
+              <span className="font-mono text-white">{items.length}</span>{' '}
               {items.length === 1 ? 'producto' : 'productos'}
             </p>
           </div>
         </section>
 
         {/* ── Category filter chips ──────────────────── */}
-        <div className="sticky top-20 z-30 bg-paper/95 backdrop-blur border-b border-ink-200">
+        {/* Below lg it sticks 56px higher, so the search row slides under the header
+            and only the chips stay: phones keep the screen for products. */}
+        <div className="sticky top-6 lg:top-20 z-30 bg-paper/95 backdrop-blur border-b border-ink-200">
+          <div className="wrap pt-3">
+            <div className="relative lg:max-w-md">
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-500 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                inputMode="search"
+                enterKeyHint="search"
+                value={query}
+                onChange={(e) => onSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') e.currentTarget.blur(); // closes the phone keyboard
+                }}
+                placeholder="Buscar por nombre, marca o medida"
+                aria-label="Buscar productos"
+                className="w-full h-11 pl-10 pr-11 bg-white border border-ink-300 text-base text-ink-900 placeholder:text-ink-500 outline-none focus:border-navy-800 focus:ring-1 focus:ring-navy-800"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => onSearch('')}
+                  className="absolute right-0 top-0 w-11 h-11 inline-flex items-center justify-center text-ink-500 hover:text-navy-800"
+                  aria-label="Borrar búsqueda"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          </div>
           <div
             ref={chipsRef}
             className="relative wrap py-3 flex gap-2 overflow-x-auto lg:flex-wrap [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -108,6 +161,23 @@ const Productos = ({ categoryId = null }: { categoryId?: string | null }) => {
           <div className="wrap">
             {active?.description && (
               <p className="text-sm leading-relaxed text-ink-500 mb-5 md:mb-6 max-w-2xl">{active.description}</p>
+            )}
+            {items.length === 0 && (
+              <div className="py-12 text-center">
+                <p className="h3 text-navy-900">No encontramos productos con esa búsqueda.</p>
+                <p className="body text-ink-500 mt-2">
+                  {active
+                    ? `Estás buscando solo en ${active.name}.`
+                    : 'Probá con otra palabra o consultanos por WhatsApp.'}
+                </p>
+                <button
+                  type="button"
+                  className="btn btn-primary mt-6"
+                  onClick={() => (active ? navigateProductos() : onSearch(''))}
+                >
+                  {active ? 'Buscar en todas las categorías' : 'Ver todos los productos'}
+                </button>
+              </div>
             )}
             <ul
               className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-5 list-none"
