@@ -140,6 +140,9 @@ const breadcrumbs = (steps: { name: string; path: string }[]) => ({
   ),
 });
 
+/** A product loaded twice counts once. */
+const unique = (products: ProductPage[]) => products.filter((p) => p.canonical === p.path);
+
 const collection = (path: string, name: string, description: string, products: ProductPage[]) => ({
   '@type': 'CollectionPage',
   '@id': SITE_URL + path,
@@ -160,12 +163,12 @@ const collection = (path: string, name: string, description: string, products: P
   },
 });
 
-const productSchema = ({ product, category, plainName, brand, description, path }: ProductPage) => ({
+const productSchema = ({ product, category, plainName, brand, description, canonical }: ProductPage) => ({
   '@type': 'Product',
-  '@id': `${SITE_URL}${path}#producto`,
+  '@id': `${SITE_URL}${canonical}#producto`,
   name: plainName,
   description,
-  url: SITE_URL + path,
+  url: SITE_URL + canonical,
   category: category.name,
   ...(brand && { brand: { '@type': 'Brand', name: brand } }),
   ...(product.image && { image: [product.image] }),
@@ -178,16 +181,16 @@ const categoryHead = (c: CategoryPage): Head => ({
   title: c.title,
   description: c.description,
   path: c.path,
-  graph: [collection(c.path, c.name, `${c.text} ${c.sale}`.trim(), c.products), breadcrumbs([c]), business],
+  graph: [collection(c.path, c.name, `${c.text} ${c.sale}`.trim(), unique(c.products)), breadcrumbs([c]), business],
 });
 
 const productHead = (page: ProductPage): Head => ({
   title: page.title,
   description: page.description,
-  path: page.path,
+  path: page.canonical,
   image: page.product.image,
   imageAlt: page.plainName,
-  graph: [productSchema(page), breadcrumbs([page.category, { name: page.plainName, path: page.path }]), business],
+  graph: [productSchema(page), breadcrumbs([page.category, { name: page.plainName, path: page.canonical }]), business],
 });
 
 export const headFor = (view: View, status: CatalogStatus): Head => {
@@ -216,7 +219,7 @@ export const headFor = (view: View, status: CatalogStatus): Head => {
         description: view.store.description,
         path: STORE_PATH,
         graph: [
-          collection(STORE_PATH, 'Productos', view.store.description, view.store.products),
+          collection(STORE_PATH, 'Productos', view.store.description, unique(view.store.products)),
           breadcrumbs([]),
           business,
         ],
@@ -226,11 +229,15 @@ export const headFor = (view: View, status: CatalogStatus): Head => {
     case 'product':
       return productHead(view);
     case 'missing':
-      // Until the live catalog answers it may well exist: claim nothing, so a
-      // search engine does not file a new product as the list, or discard it.
-      return status === 'live' && !view.movedTo
-        ? { title: 'No encontramos esa página de la tienda | Baltec', noindex: true }
-        : { title: 'Productos en venta | Baltec' };
+      // Never indexed as such. A product published after the build gets its own
+      // head, without the noindex, as soon as the live catalog shows it.
+      return {
+        title:
+          status === 'live' && !view.movedTo
+            ? 'No encontramos esa página de la tienda | Baltec'
+            : 'Productos en venta | Baltec',
+        noindex: true,
+      };
     case 'notFound':
       return { title: 'No encontramos esa página | Baltec', noindex: true };
   }

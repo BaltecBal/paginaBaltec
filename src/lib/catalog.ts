@@ -41,8 +41,9 @@ const whenIdle = (fn: () => void) =>
 /**
  * `active`: the visitor is in the store. The home only gets the built catalog
  * ready, once it has nothing better to do, so the store opens at once.
+ * `before` is that built one, whatever the panel answers.
  */
-export function useStore(active: boolean): { store: Store | null; status: CatalogStatus } {
+export function useStore(active: boolean): { store: Store | null; before: Store | null; status: CatalogStatus } {
   const [live, setLive] = useState<Category[] | null>(null);
   const [status, setStatus] = useState<CatalogStatus>('loading');
   const [, setReady] = useState(false);
@@ -68,5 +69,5 @@ export function useStore(active: boolean): { store: Store | null; status: Catalo
   }, [active]);
 
   const catalog = live ?? built;
-  return { store: catalog && storeOf(catalog), status };
+  return { store: catalog && storeOf(catalog), before: built && storeOf(built), status };
 }

@@ -6,12 +6,12 @@
  *      src/data/products.ts and says so loudly;
  *   2. builds the browser's bundle with that catalog inside;
  *   3. writes the HTML of every page (home, store, categories, products), the
- *      404, the sitemap and respaldo.html, into dist/.
+ *      404, the sitemap, the redirects and respaldo.html, into dist/.
  *
- * respaldo.html is what _redirects serves for a store address that has no file:
- * a product published after this build. It claims nothing about itself (no
- * canonical, no list), and the app shows the product when the live catalog
- * arrives.
+ * respaldo.html is what _redirects serves, with a 404, for a store address that
+ * has no file. It claims nothing about itself (no canonical, no list, noindex);
+ * if it is a product published after this build, the app shows it when the live
+ * catalog arrives.
  */
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
@@ -87,7 +87,7 @@ try {
 
   await build({ root, mode, plugins: [snapshotPlugin] });
 
-  const { writePages, sitemap } = await loader.ssrLoadModule('/src/entry-server.tsx');
+  const { writePages, sitemap, redirects } = await loader.ssrLoadModule('/src/entry-server.tsx');
   const template = await readFile(join(dist, 'index.html'), 'utf8');
   const HEAD = '<!--head-->';
   const ROOT = '<div id="root"></div>';
@@ -112,6 +112,11 @@ try {
     await writeFile(join(dist, file), html);
   }
   await writeFile(join(dist, 'sitemap.xml'), sitemap());
+
+  const rules = await readFile(join(dist, '_redirects'), 'utf8');
+  const LAST = /^\/productos\/\* /m; // the first rule that matches wins
+  if (!LAST.test(rules)) throw new Error('_redirects tiene que conservar la regla de /productos/*');
+  await writeFile(join(dist, '_redirects'), rules.replace(LAST, (rule) => redirects() + rule));
 
   const products = pages.filter((p) => p.page.split('/').length === 5).length;
   if (snapshot) {

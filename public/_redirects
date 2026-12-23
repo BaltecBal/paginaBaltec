@@ -1,6 +1,9 @@
 /webmail http://mail.balanceobaltec.com/webmail/ 301
 
-# Pages written by the build win over this rule. What gets here is a store
-# address without a file: a product published after the last build, which the
-# app shows when the live catalog arrives (see scripts/build.mjs).
-/productos/* /respaldo.html 200
+# Pages written by the build win over these rules. The build adds here a 301 for
+# every address a product or a category may have had (scripts/build.mjs).
+#
+# What gets to the last one is a store address without a file: a product that is
+# gone, or one published after the last build, which the app shows when the live
+# catalog arrives. It answers 404 so search engines do not keep what is gone.
+/productos/* /respaldo.html 404

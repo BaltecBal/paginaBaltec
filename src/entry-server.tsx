@@ -4,7 +4,7 @@ import { loadSnapshot } from './lib/catalog';
 import { headFor, headHtml } from './lib/head';
 import { STORE_PATH, setWrittenPath } from './lib/router';
 import { SITE_URL } from './lib/site';
-import { storeOf, viewFor, writtenAs } from './lib/store';
+import { redirectsOf, storeOf, viewFor, writtenAs } from './lib/store';
 
 /** Used by scripts/build.mjs only: every page of the site, already written. */
 
@@ -38,13 +38,17 @@ export const writePages = (): WrittenPage[] => [
   write('/404/', '404.html'),
 ];
 
+/** Lines for _redirects. */
+export const redirects = (): string => redirectsOf(store).map(([from, to]) => `${from} ${to} 301\n`).join('');
+
 const xml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** Every indexable page and its photo. No dates: the catalog does not have them. */
 export const sitemap = (): string => {
-  const urls = paths.map((path) => {
+  const urls = paths.flatMap((path) => {
     const view = viewFor(path, store);
+    if (view.kind === 'product' && view.canonical !== path) return [];
     const image = view.kind === 'product' ? view.product.image : undefined;
     return `  <url>
     <loc>${xml(SITE_URL + path)}</loc>${

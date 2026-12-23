@@ -6,8 +6,9 @@ import { STORE_PATH } from './router';
  * titles and descriptions. The build and the browser both use it, so what was
  * written in the HTML and what the app shows can never disagree.
  *
- * Nothing here may depend on the order of the catalog: an address that changed
- * because another product was added would be a dead link in every search engine.
+ * Nothing here may depend on the order of the catalog, and an address that
+ * changes because another product came or went must keep answering
+ * (redirectsOf): it is the one search engines know.
  */
 
 export interface ProductPage {
@@ -16,6 +17,8 @@ export interface ProductPage {
   category: CategoryPage;
   slug: string;
   path: string;
+  /** Its path, or the one of the product it repeats. */
+  canonical: string;
   /** Readable on its own: "Ventilador Koynor 115x16 refrigerante". */
   name: string;
   /** The same as people type it, for search engines: "160×100" → "160x100". */
@@ -333,6 +336,7 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
       category: page,
       slug: slugs[i],
       path: `${path}${slugs[i]}/`,
+      canonical: `${path}${slugs[i]}/`,
       name,
       plainName,
       brand: brandOf(product),
@@ -344,26 +348,34 @@ const categoryPage = (c: Category, store: Store): CategoryPage => {
         [`${plainName}, en venta en Baltec, Buenos Aires`, typeable(summary), ASK],
         DESCRIPTION_MAX,
       ),
-      aliases: addressesFor(product),
+      aliases: addressesFor(product).slice(0, 3),
     };
   });
   return page;
 };
 
-/** Twins in the catalog (same brand, name and type) tell apart by their id. */
-const tellApart = (products: ProductPage[]) => {
-  const times = new Map<string, number>();
-  const key = (s: string) => norm(s);
-  products.forEach((p) => {
-    times.set(key(p.title), (times.get(key(p.title)) ?? 0) + 1);
-    times.set(key(p.description), (times.get(key(p.description)) ?? 0) + 1);
+/** Of the products an old address may stand for, always the same one. */
+const byId = (a: ProductPage, b: ProductPage) => (a.product.id < b.product.id ? -1 : 1);
+
+/**
+ * Products loaded twice ("146x19" and "146X19"): search engines get one page and
+ * the other points to it. It is the one their shared address leads to.
+ */
+const joinTwins = (products: ProductPage[]) => {
+  const first = new Map<string, ProductPage>();
+  [...products].sort(byId).forEach((p) => {
+    const key = norm([p.plainName, typeable(p.product.shortDesc), p.product.sku].join('|'));
+    const twin = first.get(key);
+    if (twin) p.canonical = twin.path;
+    else first.set(key, p);
   });
-  const repeated = products.map((p) => [p.title, p.description].map((s) => (times.get(key(s)) ?? 0) > 1));
-  products.forEach((p, i) => {
-    const ref = `(ref. ${tail(p.product.id)})`;
-    if (repeated[i][0]) p.title = `${cut(p.name, TITLE_MAX - ref.length - 1)} ${ref}`;
-    if (repeated[i][1]) p.description = `${cut(p.description, DESCRIPTION_MAX - ref.length - 1)} ${ref}`;
-  });
+  // Same name, but not the same product: the title adds what tells them apart.
+  const pages = [...first.values()];
+  pages
+    .filter((p) => pages.some((other) => other !== p && other.title === p.title))
+    .forEach((p) => {
+      p.title = titleFor(`${p.plainName}, ${p.product.sku || typeable(p.summary) || inSentence(p.category.name)}`);
+    });
 };
 
 const cache = new WeakMap<Category[], Store>();
@@ -374,7 +386,7 @@ export const storeOf = (catalog: Category[]): Store => {
   const store = {} as Store; // the categories point back to it
   const categories = catalog.map((c) => categoryPage(c, store));
   const products = categories.flatMap((c) => c.products);
-  tellApart(products);
+  joinTwins(products);
   const names = categories.map((c) => inSentence(c.name));
   const bySize = [...categories]
     .sort((a, b) => b.products.length - a.products.length || a.name.localeCompare(b.name))
@@ -424,28 +436,48 @@ const findMoved = (store: Store, categoryId: string, slug: string | undefined) =
   // Short ids from the old links: "cajas" → "cajas-de-conexion-y-cubrecapacitor".
   const category =
     store.categories.find((c) => c.id === categoryId) ??
-    store.categories.find((c) => c.id.split('-')[0] === categoryId.split('-')[0]) ??
+    store.categories
+      .filter((c) => c.id.split('-')[0] === categoryId.split('-')[0])
+      .sort((a, b) => (a.id < b.id ? -1 : 1))[0] ??
     null;
   if (!slug) return { category, movedTo: category?.path ?? null };
   const same = (products: ProductPage[] = []) =>
-    products
-      .filter((p) => p.slug === slug || p.aliases.includes(slug))
-      .sort((a, b) => (a.product.id < b.product.id ? -1 : 1))[0];
+    products.filter((p) => p.slug === slug || p.aliases.includes(slug)).sort(byId)[0];
   return { category, movedTo: (same(category?.products) ?? same(store.products))?.path ?? null };
 };
 
-/** `store` is null while the catalog is on its way. */
-export const viewFor = (path: string, store: Store | null): View => {
+/**
+ * `store` is null while the catalog is on its way. `before` is the one the page
+ * was written with: the visitor stays with the product they opened, even if its
+ * name changed or another one took its address since.
+ */
+export const viewFor = (path: string, store: Store | null, before: Store | null = null): View => {
   if (path === '/') return { kind: 'home' };
   if (!path.startsWith(STORE_PATH)) return { kind: 'notFound' };
   const page = path === STORE_PATH ? store && { kind: 'store' as const, store } : store?.byPath.get(path);
   if (page) return page;
   const [, , categoryId, slug, extra] = path.split('/');
-  return {
-    kind: 'missing',
-    what: slug ? 'product' : 'category',
-    ...(extra || !store ? { category: null, movedTo: null } : findMoved(store, categoryId, slug)),
-  };
+  const what = slug ? 'product' : 'category';
+  if (extra || !store) return { kind: 'missing', what, category: null, movedTo: null };
+  const was = before?.byPath.get(path);
+  const now = was?.kind === 'product' && store.products.find((p) => p.product.id === was.product.id);
+  return { kind: 'missing', what, ...findMoved(store, categoryId, slug), ...(now && { movedTo: now.path }) };
+};
+
+/**
+ * For _redirects: addresses without a page that a product had, or would have,
+ * as others with its name come and go, plus the short ids of the old category
+ * links. Each goes where viewFor would take it.
+ */
+export const redirectsOf = (store: Store): [from: string, to: string][] => {
+  const old = new Set([
+    ...store.categories.map((c) => categoryPath(c.id.split('-')[0])),
+    ...store.products.flatMap((p) => p.aliases.map((slug) => `${p.category.path}${slug}/`)),
+  ]);
+  return [...old].flatMap((from) => {
+    const view = viewFor(from, store);
+    return view.kind === 'missing' && view.movedTo ? [[from, view.movedTo]] : [];
+  });
 };
 
 /**

@@ -56,15 +56,17 @@ const useBrowserLayoutEffect = typeof window === 'undefined' ? useEffect : useLa
 
 function App() {
   const { path, q, nav } = useRoute();
-  const { store, status } = useStore(isStorePath(path));
-  const view = viewFor(path, store);
+  const { store, before, status } = useStore(isStorePath(path));
+  const view = viewFor(path, store, before);
 
   useBrowserLayoutEffect(settleScroll, [nav]);
-  useEffect(() => applyHead(headFor(viewFor(path, store), status)), [path, store, status]);
+  useEffect(() => applyHead(headFor(viewFor(path, store, before), status)), [path, store, before, status]);
 
   // A product that changed address (moved category, or gained a twin): once the
-  // live catalog confirms it is not here, go where it is now.
-  const movedTo = view.kind === 'missing' && status !== 'loading' ? view.movedTo : null;
+  // live catalog confirms it is not here, go where it is now. The old id of a
+  // category is known beforehand.
+  const movedTo =
+    view.kind === 'missing' && (status !== 'loading' || view.what === 'category') ? view.movedTo : null;
   useEffect(() => {
     if (movedTo) navigate(withQuery(movedTo, q), { replace: true });
   }, [movedTo, q]);
